@@ -1,32 +1,344 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowDownRight, ArrowUpRight, Github, Linkedin, Mail, MoveUpRight } from "lucide-react";
+import React, { useEffect, useLayoutEffect, useRef, useState, lazy, Suspense } from "react";
+import {
+  ArrowDown, ArrowDownRight, ArrowUpRight, Github, Linkedin, Mail,
+  MoveUpRight, Download, Moon, Sun, Menu, X, ChevronRight,
+  Code, Brain, Globe, Database, Wrench, Sparkles, Eye, Search,
+  Layers, Server, ExternalLink
+} from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import IntroSequence from "./IntroSequence.jsx";
-import TechPortrait from "./TechPortrait.jsx";
 import ProjectConstellation from "./ProjectConstellation.jsx";
-import TechConstellation from "./TechConstellation.jsx";
-import { IDENTITY, SOCIAL_LINKS, PROJECTS, SKILLS, CREDENTIALS } from "./portfolioData.js";
+import ContactSection from "./ContactSection.jsx";
+import FooterSection from "./FooterSection.jsx";
+import {
+  IDENTITY, SOCIAL_LINKS, PROJECTS, SKILLS, CREDENTIALS,
+  NAV_ITEMS, JOURNEY, CURRENT_FOCUS
+} from "./portfolioData.js";
 
-function Index({ children }) { return <p className="eyebrow" data-reveal><span className="eyebrow-mark" />{children}</p>; }
+// Lazy load heavy 3D component
+const NeuralNetwork3D = lazy(() => import("./NeuralNetwork3D.jsx"));
 
-function SkillTree() {
-  const [active, setActive] = useState({ title: "AI & Machine Learning", items: SKILLS[0].items, evidence: SKILLS[0].evidence });
-  return <div className="skill-tree-layout">
-    <div className="skill-tree" role="tree" aria-label="Skills connected to project experience">
-      <div className="tree-root"><span className="tree-root-pulse"/> Harshit’s toolkit</div>
-      <div className="tree-branches">{SKILLS.map((group, index) => <section className="tree-branch" key={group.title} role="treeitem" aria-expanded="true">
-        <button className={`tree-category ${active.title === group.title ? "is-active" : ""}`} onMouseEnter={() => setActive(group)} onFocus={() => setActive(group)} onClick={() => setActive(group)}><span className="tree-node-dot"/>{group.title}<i>0{index + 1}</i></button>
-        <div className="tree-leaves" role="group">{group.items.split(" · ").map((item) => <button key={item} className={`tree-leaf ${active.skill === item ? "is-active" : ""}`} onMouseEnter={() => setActive({ ...group, skill: item })} onFocus={() => setActive({ ...group, skill: item })} onClick={() => setActive({ ...group, skill: item })}><span/>{item}</button>)}</div>
-      </section>)}</div>
-    </div>
-    <aside className="skill-readout" aria-live="polite"><span className="readout-index">SELECTED NODE / {active.skill || active.title}</span><h3>{active.skill || active.title}</h3><p>{active.evidence}</p><div className="readout-link">CONNECTED TO <span>{active.evidence.split(",")[0]}</span><ArrowUpRight size={15}/></div></aside>
-  </div>;
+// ── Utility Components ───────────────────────────────────────────
+
+function SectionLabel({ children }) {
+  return (
+    <p className="section-label" data-reveal>
+      <span className="section-label-dot" />
+      {children}
+    </p>
+  );
 }
 
-function CredentialTree() {
+function SkillIcon({ name, size = 20 }) {
+  const icons = { code: Code, brain: Brain, globe: Globe, database: Database, wrench: Wrench, sparkles: Sparkles, eye: Eye, search: Search, layers: Layers, server: Server };
+  const Icon = icons[name] || Code;
+  return <Icon size={size} />;
+}
+
+// ── Navigation ───────────────────────────────────────────────────
+
+function Navigation({ activeSection, scrolled }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [theme, setTheme] = useState("dark");
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.setAttribute("data-theme", next);
+  };
+
+  return (
+    <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
+      <div className="header-inner wrap">
+        <a className="wordmark" href="#top" aria-label="Harshit Jain, home">
+          HJ<span>.</span>
+        </a>
+
+        <nav className={`main-nav ${mobileOpen ? "is-open" : ""}`} aria-label="Main navigation">
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className={activeSection === item.href.slice(1) ? "is-active" : ""}
+              onClick={() => setMobileOpen(false)}
+            >
+              {item.label}
+            </a>
+          ))}
+          <div className="nav-mobile-extras">
+            <a href={IDENTITY.resumeUrl} className="nav-resume-btn" download>
+              <Download size={14} /> Resume
+            </a>
+          </div>
+        </nav>
+
+        <div className="header-actions">
+          <span className="availability-badge">
+            <span className="availability-dot" />
+            <span className="availability-text">Available</span>
+          </span>
+          <a href={IDENTITY.resumeUrl} className="resume-btn" download aria-label="Download resume">
+            <Download size={14} />
+            <span>Resume</span>
+          </a>
+          <button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
+            {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
+          <button className="mobile-menu-btn" onClick={() => setMobileOpen(!mobileOpen)} aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen}>
+            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
+      </div>
+      <span className="nav-progress" aria-hidden="true" />
+    </header>
+  );
+}
+
+// ── Hero Section ─────────────────────────────────────────────────
+
+function HeroSection({ introDone }) {
+  return (
+    <section className="hero wrap" id="top">
+      <div className="hero-content">
+        <div className="hero-copy">
+          <div className="hero-status" data-reveal>
+            <span className="status-badge">
+              <span className="status-dot" />
+              {IDENTITY.availability.toUpperCase()}
+            </span>
+          </div>
+
+          <h1 data-reveal>
+            Building <span className="gradient-text">Intelligent</span>
+            <br />Solutions for a
+            <br />Smarter Future.
+          </h1>
+
+          <p className="hero-description" data-reveal>
+            {IDENTITY.heroDescription}
+          </p>
+
+          <div className="hero-ctas" data-reveal>
+            <a className="btn-primary" href="#projects">
+              Explore My Work <ChevronRight size={16} />
+            </a>
+            <a className="btn-secondary" href={IDENTITY.resumeUrl} download>
+              <Download size={16} /> Download Resume
+            </a>
+            <a className="btn-ghost" href="#contact">
+              Let's Connect <ArrowUpRight size={16} />
+            </a>
+          </div>
+
+          <div className="hero-social" data-reveal>
+            <a href={SOCIAL_LINKS.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={18} /></a>
+            <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin size={18} /></a>
+            <a href={`mailto:${SOCIAL_LINKS.email}`} aria-label="Email"><Mail size={18} /></a>
+          </div>
+
+          <div className="hero-credibility" data-reveal>
+            <span><Brain size={14} /> AI & Machine Learning</span>
+            <span><Globe size={14} /> Full-Stack Development</span>
+            <span><Code size={14} /> Software Engineering</span>
+          </div>
+        </div>
+
+        <div className="hero-visual">
+          <Suspense fallback={<div className="neural-fallback" />}>
+            <NeuralNetwork3D active={introDone} className="neural-canvas" />
+          </Suspense>
+        </div>
+      </div>
+
+      <a className="scroll-indicator" href="#about" data-reveal>
+        <span>SCROLL TO EXPLORE</span>
+        <ArrowDown size={14} />
+      </a>
+    </section>
+  );
+}
+
+// ── About Section ────────────────────────────────────────────────
+
+function AboutSection() {
+  return (
+    <section className="about-section wrap" id="about">
+      <SectionLabel>ABOUT ME</SectionLabel>
+      <div className="about-grid">
+        <div className="about-copy">
+          <h2 data-reveal>Beyond the <span>Code.</span></h2>
+          <p data-reveal>
+            My journey into Computer Science began with a fascination for how software can solve real problems.
+            Specializing in AI & Machine Learning at ITM Gwalior, I've channeled that curiosity into building
+            practical applications — from NLP chatbots that handle college enquiries to computer vision systems
+            that work with consumer hardware.
+          </p>
+          <p data-reveal>
+            I believe the best engineering comes from understanding the problem deeply before writing a single
+            line of code. Whether it's designing intent classification for multilingual queries or architecting
+            microservice communication between Python and Node.js, I focus on solutions that actually work
+            in the real world.
+          </p>
+          <p data-reveal>
+            Right now, I'm exploring the intersection of large language models and practical software engineering,
+            building the bridge between AI research and products people can use.
+          </p>
+        </div>
+
+        <div className="about-portrait" data-reveal>
+          <div className="portrait-frame">
+            <img src="/portrait.jpg" alt="Portrait of Harshit Jain" loading="lazy" />
+            <div className="portrait-overlay">
+              <span className="portrait-label">HJ / 2026</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="about-info-grid" data-reveal>
+          <div className="info-card">
+            <span className="info-label">EDUCATION</span>
+            <strong>{IDENTITY.education.degree}</strong>
+            <small>{IDENTITY.education.specialization}</small>
+          </div>
+          <div className="info-card">
+            <span className="info-label">UNIVERSITY</span>
+            <strong>{IDENTITY.education.university}</strong>
+            <small>{IDENTITY.education.period}</small>
+          </div>
+          <div className="info-card">
+            <span className="info-label">FOCUS AREAS</span>
+            <strong>AI, ML, NLP, Computer Vision</strong>
+            <small>Applied systems & full-stack</small>
+          </div>
+          <div className="info-card">
+            <span className="info-label">LOCATION</span>
+            <strong>{IDENTITY.location}</strong>
+            <small>{IDENTITY.availability}</small>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── Skills Section ───────────────────────────────────────────────
+
+function SkillsSection() {
+  const [activeCategory, setActiveCategory] = useState("aiml");
+
+  return (
+    <section className="skills-section wrap" id="skills">
+      <SectionLabel>TECHNICAL SKILLS</SectionLabel>
+      <div className="skills-header">
+        <h2 data-reveal>Tools I <span>Build With.</span></h2>
+        <p data-reveal>Technologies backed by real project experience — no fake percentages, just honest capability.</p>
+      </div>
+
+      <div className="skills-bento" data-reveal>
+        {Object.entries(SKILLS).map(([key, category]) => (
+          <button
+            key={key}
+            className={`skill-card ${activeCategory === key ? "is-active" : ""}`}
+            onClick={() => setActiveCategory(key)}
+            style={{ "--card-accent": category.color }}
+          >
+            <div className="skill-card-header">
+              <SkillIcon name={category.icon} size={22} />
+              <span className="skill-card-title">{category.title}</span>
+            </div>
+            <div className="skill-card-items">
+              {category.items.map((item) => (
+                <span key={item} className="skill-tag">{item}</span>
+              ))}
+            </div>
+            <div className="skill-card-glow" aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ── Projects Section ─────────────────────────────────────────────
+
+function ProjectsSection() {
+  const [filter, setFilter] = useState("all");
+  const filtered = filter === "all" ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
+
+  return (
+    <section className="projects-section wrap" id="projects">
+      <SectionLabel>FEATURED PROJECTS</SectionLabel>
+      <div className="projects-header">
+        <h2 data-reveal>Built to Work <span>in the Real World.</span></h2>
+        <p data-reveal>Every project solves a real problem. Select one to explore its architecture, engineering decisions, and implementation details.</p>
+      </div>
+
+      <div className="project-filters" data-reveal>
+        <button className={filter === "all" ? "is-active" : ""} onClick={() => setFilter("all")}>All Projects</button>
+        <button className={filter === "ai" ? "is-active" : ""} onClick={() => setFilter("ai")}>AI & ML</button>
+        <button className={filter === "fullstack" ? "is-active" : ""} onClick={() => setFilter("fullstack")}>Full-Stack</button>
+      </div>
+
+      <div data-reveal>
+        <ProjectConstellation projects={filtered} />
+      </div>
+    </section>
+  );
+}
+
+// ── Journey Section ──────────────────────────────────────────────
+
+function JourneySection() {
+  const typeColors = {
+    education: "#6366F1",
+    internship: "#06B6D4",
+    project: "#22C55E",
+    certification: "#F59E0B",
+    badge: "#A78BFA",
+  };
+
+  return (
+    <section className="journey-section wrap" id="journey">
+      <SectionLabel>MY JOURNEY</SectionLabel>
+      <div className="journey-header">
+        <h2 data-reveal>Learning by <span>Building.</span></h2>
+        <p data-reveal>A timeline of education, projects, internships, and certifications that shaped my engineering journey.</p>
+      </div>
+
+      <div className="timeline" data-reveal>
+        <div className="timeline-line" aria-hidden="true" />
+        {JOURNEY.slice().reverse().map((item, index) => (
+          <div className="timeline-item" key={`${item.title}-${index}`} data-reveal>
+            <div className="timeline-marker" style={{ "--marker-color": typeColors[item.type] || "#6366F1" }}>
+              <span className="timeline-dot" />
+            </div>
+            <div className="timeline-content">
+              <div className="timeline-meta">
+                <span className="timeline-year">{item.year}</span>
+                <span className="timeline-type" style={{ color: typeColors[item.type] }}>{item.type.toUpperCase()}</span>
+              </div>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ── Credentials Section ──────────────────────────────────────────
+
+function CredentialsSection() {
   const credentials = [...CREDENTIALS.certifications, ...CREDENTIALS.internships, ...CREDENTIALS.badges];
   const [selected, setSelected] = useState(credentials[0]);
+  const [credFilter, setCredFilter] = useState("all");
+
+  const filtered = credFilter === "all"
+    ? credentials
+    : credentials.filter((c) => c.type.includes(credFilter));
+
   const getProfileUrl = (item) => {
     const issuer = item.issuer.toLowerCase();
     if (issuer.includes("google")) return SOCIAL_LINKS.googleSkills;
@@ -34,72 +346,155 @@ function CredentialTree() {
     if (issuer.includes("oracle") || issuer.includes("uipath")) return SOCIAL_LINKS.credly;
     return SOCIAL_LINKS.linkedin;
   };
-  return <div className="credential-tree-layout">
-    <div className="credential-nodes" role="list" aria-label="Certificates and badges. Select an item to view its scan.">
-      {credentials.map((item, i) => <button type="button" role="listitem" key={item.title} className={`credential-node ${selected.title === item.title ? "is-active" : ""}`} onMouseEnter={() => setSelected(item)} onFocus={() => setSelected(item)} onClick={() => setSelected(item)}><img className="credential-node-thumb" src={item.image} alt="" loading="lazy"/><span className="credential-node-text"><small>{item.type} / {item.issuer}</small><strong>{item.title}</strong><em>{item.date}</em></span><span className="credential-node-number">{String(i + 1).padStart(2,"0")}</span></button>)}
-    </div>
-    <aside className="credential-preview" aria-live="polite">
-      <div className="credential-scan-label"><span>ORIGINAL SCAN</span><span>{selected.type.toUpperCase()}</span></div>
-      <div className="credential-document-stage"><img key={selected.image} src={selected.image} alt={`Original ${selected.type} for ${selected.title}`} /></div>
-      <div className="credential-preview-caption"><strong>{selected.title}</strong><span>{selected.issuer} · {selected.date}</span></div>
-      <a href={selected.verifyUrl || getProfileUrl(selected)} target="_blank" rel="noreferrer">VIEW PROFILE RECORD <ArrowUpRight size={14}/></a>
-    </aside>
-  </div>;
+
+  return (
+    <section className="credentials-section wrap" id="credentials">
+      <SectionLabel>CERTIFICATIONS & ACHIEVEMENTS</SectionLabel>
+      <div className="credentials-header">
+        <h2 data-reveal>Progress, with <span>Receipts.</span></h2>
+        <p data-reveal>Verified certifications, internships, and badges from recognized organizations.</p>
+      </div>
+
+      <div className="credential-profile-links" data-reveal>
+        {CREDENTIALS.profiles.map((profile) => (
+          <a key={profile.platform} href={profile.url} target="_blank" rel="noreferrer">
+            {profile.platform} <ArrowUpRight size={13} />
+          </a>
+        ))}
+      </div>
+
+      <div className="credential-filters" data-reveal>
+        <button className={credFilter === "all" ? "is-active" : ""} onClick={() => setCredFilter("all")}>All</button>
+        <button className={credFilter === "certification" ? "is-active" : ""} onClick={() => setCredFilter("certification")}>Certifications</button>
+        <button className={credFilter === "internship" ? "is-active" : ""} onClick={() => setCredFilter("internship")}>Internships</button>
+        <button className={credFilter === "badge" ? "is-active" : ""} onClick={() => setCredFilter("badge")}>Badges</button>
+      </div>
+
+      <div className="credential-layout" data-reveal>
+        <div className="credential-list" role="list">
+          {filtered.map((item, i) => (
+            <button
+              key={item.title}
+              role="listitem"
+              className={`credential-item ${selected.title === item.title ? "is-active" : ""}`}
+              onClick={() => setSelected(item)}
+            >
+              <img className="credential-thumb" src={item.image} alt="" loading="lazy" />
+              <div className="credential-info">
+                <small>{item.type.toUpperCase()} · {item.issuer}</small>
+                <strong>{item.title}</strong>
+                <em>{item.date}</em>
+              </div>
+              <span className="credential-number">{String(i + 1).padStart(2, "0")}</span>
+            </button>
+          ))}
+        </div>
+
+        <aside className="credential-preview" aria-live="polite">
+          <div className="credential-preview-header">
+            <span>ORIGINAL SCAN</span>
+            <span>{selected.type.toUpperCase()}</span>
+          </div>
+          <div className="credential-image-stage">
+            <img key={selected.image} src={selected.image} alt={`Certificate: ${selected.title}`} />
+          </div>
+          <div className="credential-preview-footer">
+            <strong>{selected.title}</strong>
+            <span>{selected.issuer} · {selected.date}</span>
+          </div>
+          <a href={selected.verifyUrl || getProfileUrl(selected)} target="_blank" rel="noreferrer" className="credential-verify-link">
+            VIEW PROFILE RECORD <ArrowUpRight size={14} />
+          </a>
+        </aside>
+      </div>
+    </section>
+  );
 }
 
-function ProjectVisual({ project, index }) {
-  return <div className={`project-visual visual-${index + 1}`} aria-hidden="true">
-    <div className="visual-topline"><span>FIELD NOTES / 0{index + 1}</span><span>HJ—{String(index + 24).padStart(2, "0")}</span></div>
-    <div className="visual-art">
-      {index === 0 && <><div className="assist-orbit orbit-a"/><div className="assist-orbit orbit-b"/><div className="assist-core">CA<span>CHAT / 01</span></div><div className="data-chip chip-a">intent → answer</div><div className="data-chip chip-b">TF–IDF</div></>}
-      {index === 1 && <><div className="food-ring ring-a"/><div className="food-ring ring-b"/><div className="food-center">DINE<span>ORDER / CONNECT</span></div><div className="signal signal-a"/><div className="signal signal-b"/></>}
-      {index === 2 && <><div className="face-frame"><i/><b/><em/></div><div className="face-scan"/><div className="face-readout">LBPH <span>VISION / LIVE</span></div></>}
-    </div>
-    <span className="visual-title">{project.name}</span>
-  </div>;
+// ── Current Focus Section ────────────────────────────────────────
+
+function CurrentFocusSection() {
+  return (
+    <section className="focus-section wrap" id="focus">
+      <SectionLabel>WHAT I'M EXPLORING</SectionLabel>
+      <div className="focus-header">
+        <h2 data-reveal>Current <span>Focus.</span></h2>
+      </div>
+
+      <div className="focus-grid" data-reveal>
+        {CURRENT_FOCUS.map((item) => (
+          <div className="focus-card" key={item.title}>
+            <SkillIcon name={item.icon} size={24} />
+            <h3>{item.title}</h3>
+            <p>{item.description}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
 }
+
+// ── Main App ─────────────────────────────────────────────────────
 
 export default function App() {
   const mainRef = useRef(null);
-  const [activeSection, setActiveSection] = useState(() => window.location.hash.slice(1) || "top");
+  const [activeSection, setActiveSection] = useState("top");
+  const [scrolled, setScrolled] = useState(false);
   const [introActive, setIntroActive] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [introDone, setIntroDone] = useState(false);
+
   function finishIntro() {
     setIntroActive(false);
+    setIntroDone(true);
   }
+
+  // Section tracking + scroll progress
   useEffect(() => {
-    const sectionIds = ["top", "work", "about", "credentials"];
+    const sectionIds = ["top", "about", "skills", "projects", "journey", "credentials", "contact"];
     const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
+
     const observer = new IntersectionObserver((entries) => {
-      const current = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      const current = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
       if (current) setActiveSection(current.target.id);
-    }, { rootMargin: "-28% 0px -58% 0px", threshold: [0, .15, .35, .6] });
+    }, { rootMargin: "-28% 0px -58% 0px", threshold: [0, 0.15, 0.35, 0.6] });
+
     sections.forEach((section) => observer.observe(section));
-    const updateProgress = () => {
+
+    const updateScroll = () => {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
       const progress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
       document.documentElement.style.setProperty("--scroll-progress", progress);
+      setScrolled(window.scrollY > 60);
     };
-    updateProgress();
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
+
+    updateScroll();
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    window.addEventListener("resize", updateScroll);
+
     return () => {
       observer.disconnect();
-      window.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("resize", updateProgress);
+      window.removeEventListener("scroll", updateScroll);
+      window.removeEventListener("resize", updateScroll);
     };
   }, []);
 
+  // GSAP scroll animations
   useLayoutEffect(() => {
     const root = mainRef.current;
-    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     gsap.registerPlugin(ScrollTrigger);
     let refreshFrame = 0;
+
     const context = gsap.context(() => {
+      // Animate section headings
       const sectionTitles = gsap.utils.toArray("section:not(.hero) h2[data-reveal]");
       const titleSet = new Set(sectionTitles);
       sectionTitles.forEach((heading) => {
         gsap.fromTo(heading,
-          { autoAlpha: 0, y: 48, scale: .985, filter: "blur(12px)", clipPath: "inset(0 0 85% 0)" },
+          { autoAlpha: 0, y: 48, scale: 0.985, filter: "blur(12px)", clipPath: "inset(0 0 85% 0)" },
           {
             autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)", clipPath: "inset(0 0 0% 0)",
             duration: 1.05, ease: "power4.out",
@@ -107,72 +502,42 @@ export default function App() {
           },
         );
       });
-      gsap.utils.toArray("[data-reveal]").filter((element) => !titleSet.has(element)).forEach((element, index) => {
-        const heroItem = element.closest(".hero");
-        gsap.fromTo(element,
-          { autoAlpha: 0, y: heroItem ? 22 : 42, x: heroItem ? 0 : 12, scale: heroItem ? 1 : .99, filter: heroItem ? "blur(7px)" : "blur(10px)" },
+
+      // Animate all other data-reveal elements
+      gsap.utils.toArray("[data-reveal]").filter((el) => !titleSet.has(el)).forEach((el, i) => {
+        const isHero = el.closest(".hero");
+        gsap.fromTo(el,
+          { autoAlpha: 0, y: isHero ? 22 : 42, x: isHero ? 0 : 8, scale: isHero ? 1 : 0.99, filter: isHero ? "blur(7px)" : "blur(8px)" },
           {
-            autoAlpha: 1, y: 0, x: 0, scale: 1, filter: "blur(0px)", duration: heroItem ? .82 : .95,
-            delay: heroItem ? index * .09 : Math.min(index % 4, 3) * .055, ease: "power4.out",
-            scrollTrigger: { trigger: element, start: heroItem ? "top 88%" : "top 84%", toggleActions: "play none none reverse", fastScrollEnd: true },
+            autoAlpha: 1, y: 0, x: 0, scale: 1, filter: "blur(0px)",
+            duration: isHero ? 0.82 : 0.95,
+            delay: isHero ? i * 0.09 : Math.min(i % 4, 3) * 0.055,
+            ease: "power4.out",
+            scrollTrigger: { trigger: el, start: isHero ? "top 88%" : "top 84%", toggleActions: "play none none reverse", fastScrollEnd: true },
           },
         );
       });
+
       refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
     }, root);
+
     return () => { cancelAnimationFrame(refreshFrame); context.revert(); };
   }, []);
 
-  return <main ref={mainRef}>
-    {introActive && <IntroSequence onComplete={finishIntro}/>}
-    <header className="site-header wrap">
-      <span className="nav-progress" aria-hidden="true"/>
-      <a className="wordmark" href="#top" aria-label="Harshit Jain, home">HJ<span>.</span></a>
-      <nav aria-label="Main navigation"><a href="#work" aria-current={activeSection === "work" ? "location" : undefined}>Work <sup>03</sup></a><a href="#about" aria-current={activeSection === "about" ? "location" : undefined}>About</a><a href="#credentials" aria-current={activeSection === "credentials" ? "location" : undefined}>Credentials</a></nav>
-      <a className="header-contact" href={`mailto:${IDENTITY.email}`}>Let’s talk <MoveUpRight size={15}/></a>
-    </header>
+  return (
+    <main ref={mainRef}>
+      {introActive && <IntroSequence onComplete={finishIntro} />}
 
-    <section className="hero wrap" id="top">
-      <div className="hero-copy">
-        <p className="hero-kicker" data-reveal><span className="availability-dot"/> {IDENTITY.location} <i/> B.TECH CSE · AI & ML</p>
-        <h1 data-reveal>Ideas into<br/><span>intelligence.</span></h1>
-        <div className="hero-bottomline" data-reveal>
-          <p>I’m <strong>Harshit Jain</strong> — a developer building useful software across applied AI, computer vision and the web.</p>
-          <a className="round-cta" href="#work" aria-label="Explore selected work"><ArrowDownRight/></a>
-        </div>
-        <div className="hero-index" data-reveal>PORTFOLIO / 2026</div>
-      </div>
-      <div className="portrait-scene">
-        <TechPortrait active={!introActive}/>
-        <p className="portrait-caption"><span>01 / 03</span> BUILDING AT THE INTERSECTION OF PEOPLE & SYSTEMS</p>
-      </div>
-      <a className="scroll-cue" href="#work" data-reveal><span>SCROLL TO EXPLORE</span><ArrowDown size={14}/></a>
-    </section>
-
-    <section className="manifesto wrap" id="about">
-      <Index>THE SHORT VERSION</Index>
-      <div><h2 data-reveal>Curiosity is the<br/><span>starting point.</span></h2><p data-reveal>I learn by making things real: a chatbot that can guide a student, a computer-vision system that works with a webcam, a platform that connects a restaurant’s moving parts. I’m a B.Tech AI & Machine Learning student at ITM Gwalior, growing across applied ML and full-stack engineering.</p><a className="inline-link" data-reveal href={SOCIAL_LINKS.linkedin} target="_blank" rel="noreferrer">A little more about me <ArrowUpRight size={15}/></a></div>
-    </section>
-
-    <section className="work wrap" id="work">
-      <div className="section-top"><div><Index>SELECTED WORK / 2025—26</Index><h2 data-reveal>Made to work<br/><span>in the real world.</span></h2></div><p data-reveal>Three projects. Three different problems. One habit: follow the details all the way through.</p></div>
-      <div data-reveal><ProjectConstellation projects={PROJECTS}/></div>
-    </section>
-
-    <section className="toolkit wrap">
-      <div className="toolkit-intro"><Index>TOOLS I REACH FOR</Index><h2 data-reveal>Learn it.<br/><span>Build with it.</span></h2><p data-reveal>No scorecards. Just the work where I’ve used these tools.</p></div>
-      <div data-reveal><TechConstellation projects={PROJECTS}/></div>
-    </section>
-
-    <section className="credentials wrap" id="credentials">
-      <div className="section-top credential-heading"><div><Index>LEARNING IN PUBLIC</Index><h2 data-reveal>Progress, with<br/><span>receipts.</span></h2></div><p data-reveal>Choose a credential to view its original certificate or badge scan.</p></div>
-      <div className="credential-profile-links">{CREDENTIALS.profiles.map((profile) => <a key={profile.platform} href={profile.url} target="_blank" rel="noreferrer">{profile.platform}<ArrowUpRight size={13}/></a>)}</div>
-      <div data-reveal><CredentialTree/></div>
-    </section>
-
-    <footer className="footer">
-      <div className="footer-atmosphere" aria-hidden="true"><svg viewBox="0 0 1440 520" preserveAspectRatio="none"><path d="M-80 410 C170 290 300 490 520 370 S850 270 1030 355 S1270 460 1520 250"/><path d="M-30 470 C230 340 340 500 600 410 S870 330 1070 410 S1330 390 1490 330"/><path d="M200 540 C390 410 500 490 760 440 S1090 350 1270 410"/></svg></div>
-      <div className="footer-inner wrap"><Index>HAVE A GOOD PROBLEM?</Index><h2 data-reveal>Let’s build<br/><span>something useful.</span></h2><div className="footer-bottom"><a className="footer-email" data-reveal href={`mailto:${IDENTITY.email}`}>{IDENTITY.email}<ArrowUpRight size={17}/></a><div className="footer-social" data-reveal><a href={SOCIAL_LINKS.github} target="_blank" rel="noreferrer"><Github size={16}/> GitHub <ArrowUpRight size={12}/></a><a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noreferrer"><Linkedin size={16}/> LinkedIn <ArrowUpRight size={12}/></a></div><span className="copyright">© {new Date().getFullYear()} HARSHIT JAIN</span></div></div>
-    </footer>
-  </main>;
+      <Navigation activeSection={activeSection} scrolled={scrolled} />
+      <HeroSection introDone={!introActive} />
+      <AboutSection />
+      <SkillsSection />
+      <ProjectsSection />
+      <JourneySection />
+      <CredentialsSection />
+      <CurrentFocusSection />
+      <ContactSection />
+      <FooterSection />
+    </main>
+  );
 }
