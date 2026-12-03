@@ -9,6 +9,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import IntroSequence from "./IntroSequence.jsx";
 import ProjectConstellation from "./ProjectConstellation.jsx";
+import CredentialCarousel from "./CredentialCarousel.jsx";
 import ContactSection from "./ContactSection.jsx";
 import FooterSection from "./FooterSection.jsx";
 import {
@@ -332,7 +333,6 @@ function JourneySection() {
 
 function CredentialsSection() {
   const credentials = [...CREDENTIALS.certifications, ...CREDENTIALS.internships, ...CREDENTIALS.badges];
-  const [selected, setSelected] = useState(credentials[0]);
   const [credFilter, setCredFilter] = useState("all");
 
   const filtered = credFilter === "all"
@@ -352,7 +352,7 @@ function CredentialsSection() {
       <SectionLabel>CERTIFICATIONS & ACHIEVEMENTS</SectionLabel>
       <div className="credentials-header">
         <h2 data-reveal>Progress, with <span>Receipts.</span></h2>
-        <p data-reveal>Verified certifications, internships, and badges from recognized organizations.</p>
+        <p data-reveal>Verified certifications, internships, and badges orbiting in sequence — drag, click, or pause to inspect any credential.</p>
       </div>
 
       <div className="credential-profile-links" data-reveal>
@@ -370,42 +370,8 @@ function CredentialsSection() {
         <button className={credFilter === "badge" ? "is-active" : ""} onClick={() => setCredFilter("badge")}>Badges</button>
       </div>
 
-      <div className="credential-layout" data-reveal>
-        <div className="credential-list" role="list">
-          {filtered.map((item, i) => (
-            <button
-              key={item.title}
-              role="listitem"
-              className={`credential-item ${selected.title === item.title ? "is-active" : ""}`}
-              onClick={() => setSelected(item)}
-            >
-              <img className="credential-thumb" src={item.image} alt="" loading="lazy" />
-              <div className="credential-info">
-                <small>{item.type.toUpperCase()} · {item.issuer}</small>
-                <strong>{item.title}</strong>
-                <em>{item.date}</em>
-              </div>
-              <span className="credential-number">{String(i + 1).padStart(2, "0")}</span>
-            </button>
-          ))}
-        </div>
-
-        <aside className="credential-preview" aria-live="polite">
-          <div className="credential-preview-header">
-            <span>ORIGINAL SCAN</span>
-            <span>{selected.type.toUpperCase()}</span>
-          </div>
-          <div className="credential-image-stage">
-            <img key={selected.image} src={selected.image} alt={`Certificate: ${selected.title}`} />
-          </div>
-          <div className="credential-preview-footer">
-            <strong>{selected.title}</strong>
-            <span>{selected.issuer} · {selected.date}</span>
-          </div>
-          <a href={selected.verifyUrl || getProfileUrl(selected)} target="_blank" rel="noreferrer" className="credential-verify-link">
-            VIEW PROFILE RECORD <ArrowUpRight size={14} />
-          </a>
-        </aside>
+      <div data-reveal>
+        <CredentialCarousel items={filtered} getProfileUrl={getProfileUrl} />
       </div>
     </section>
   );
