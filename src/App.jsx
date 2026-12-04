@@ -39,14 +39,30 @@ function SkillIcon({ name, size = 20 }) {
 
 // ── Navigation ───────────────────────────────────────────────────
 
+function getSavedTheme() {
+  try {
+    return window.localStorage.getItem("portfolio-theme") === "light" ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
+}
+
 function Navigation({ activeSection, scrolled }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [theme, setTheme] = useState("dark");
+  const [theme, setTheme] = useState(getSavedTheme);
+
+  useLayoutEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+  }, [theme]);
 
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
-    document.documentElement.setAttribute("data-theme", next);
+    try {
+      window.localStorage.setItem("portfolio-theme", next);
+    } catch {
+      // Keep the current choice for this visit when storage is unavailable.
+    }
   };
 
   return (
