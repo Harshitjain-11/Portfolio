@@ -11,22 +11,22 @@ import { IDENTITY, SOCIAL_LINKS, NAV_ITEMS } from "./portfolioData";
 
 /* ── Design tokens ─────────────────────────────────────────────── */
 const palette = {
-  bg: "#080B14",
-  surface: "#111827",
-  surfaceElevated: "#161F30",
-  primary: "#6366F1",
-  secondary: "#06B6D4",
-  highlight: "#A78BFA",
-  textPrimary: "#F8FAFC",
-  textSecondary: "#94A3B8",
-  textMuted: "#64748B",
-  border: "rgba(148,163,184,0.14)",
+  bg: "var(--bg-primary)",
+  surface: "var(--surface)",
+  surfaceElevated: "var(--surface-elevated)",
+  primary: "var(--accent)",
+  secondary: "var(--accent)",
+  highlight: "var(--text-primary)",
+  textPrimary: "var(--text-primary)",
+  textSecondary: "var(--text-secondary)",
+  textMuted: "var(--text-muted)",
+  border: "var(--border)",
 };
 
 const font = {
-  heading: "'Space Grotesk', sans-serif",
-  body: "'Inter', sans-serif",
-  mono: "'JetBrains Mono', monospace",
+  heading: "var(--font-display)",
+  body: "var(--font-body)",
+  mono: "var(--font-mono)",
 };
 
 /* ── Social config ─────────────────────────────────────────────── */
@@ -295,16 +295,16 @@ export default function FooterSection() {
         }
         .footer-social-link:hover {
           color: ${palette.primary} !important;
-          border-color: ${palette.primary}44 !important;
-          background: ${palette.primary}11 !important;
+          border-color: var(--accent) !important;
+          background: transparent !important;
         }
         .footer-resume-link:hover {
           color: ${palette.primary} !important;
-          border-color: ${palette.primary}44 !important;
+          border-color: var(--accent) !important;
         }
         .footer-back-to-top:hover {
           color: ${palette.primary} !important;
-          border-color: ${palette.primary}44 !important;
+          border-color: var(--accent) !important;
           transform: translateY(-2px);
         }
         @media (max-width: 768px) {

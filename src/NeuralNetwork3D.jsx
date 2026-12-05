@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
 /* ── helpers ───────────────────────────────────────────────────────── */
@@ -50,12 +50,7 @@ function buildEdges(nodes) {
 }
 
 /* ── palette ───────────────────────────────────────────────────────── */
-const INDIGO = new THREE.Color(0x6366f1);
-const CYAN = new THREE.Color(0x06b6d4);
-const VIOLET = new THREE.Color(0xa78bfa);
-const palette = [INDIGO, CYAN, VIOLET];
-
-function nodeColor(layer) {
+function nodeColor(layer, palette) {
   return palette[layer % palette.length];
 }
 
@@ -67,11 +62,17 @@ export default function NeuralNetwork3D({
   interactive = true,
 }) {
   const hostRef = useRef(null);
+  const [themeRevision, setThemeRevision] = useState(0);
   const activeRef = useRef(active);
   const interactiveRef = useRef(interactive);
 
   useEffect(() => { activeRef.current = active; }, [active]);
   useEffect(() => { interactiveRef.current = interactive; }, [interactive]);
+  useEffect(() => {
+    const onThemeChange = () => setThemeRevision((revision) => revision + 1);
+    document.addEventListener("portfolio-theme-change", onThemeChange);
+    return () => document.removeEventListener("portfolio-theme-change", onThemeChange);
+  }, []);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -79,6 +80,13 @@ export default function NeuralNetwork3D({
 
     /* ── preflight ─────────────────────────────────────────────────── */
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const css = getComputedStyle(document.documentElement);
+    const tokenColor = (name) => new THREE.Color(css.getPropertyValue(name).trim());
+    const backgroundColor = tokenColor("--bg-primary");
+    const accentColor = tokenColor("--accent");
+    const secondaryColor = tokenColor("--text-secondary");
+    const textColor = tokenColor("--text-primary");
+    const palette = [accentColor, secondaryColor, textColor];
     let disposed = false;
     let animFrame = 0;
     let visible = true;
@@ -108,7 +116,7 @@ export default function NeuralNetwork3D({
     const h = Math.max(1, host.clientHeight || 600);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h);
-    renderer.setClearColor(0x080b14, 1);
+    renderer.setClearColor(backgroundColor, 1);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
@@ -118,23 +126,23 @@ export default function NeuralNetwork3D({
 
     /* ── scene / camera / lights ────────────────────────────────────── */
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x080b14, 0.045);
+    scene.fog = new THREE.FogExp2(backgroundColor, 0.045);
 
     const camera = new THREE.PerspectiveCamera(50, w / h, 0.1, 100);
     camera.position.set(0, 0, 14);
 
-    const ambient = new THREE.AmbientLight(0x1a1a3e, 0.6);
+    const ambient = new THREE.AmbientLight(textColor, 0.65);
     scene.add(ambient);
 
-    const pointLight1 = new THREE.PointLight(0x6366f1, 2.4, 30);
+    const pointLight1 = new THREE.PointLight(accentColor, 2.4, 30);
     pointLight1.position.set(5, 4, 6);
     scene.add(pointLight1);
 
-    const pointLight2 = new THREE.PointLight(0x06b6d4, 1.8, 30);
+    const pointLight2 = new THREE.PointLight(accentColor, 1.8, 30);
     pointLight2.position.set(-5, -3, 5);
     scene.add(pointLight2);
 
-    const pointLight3 = new THREE.PointLight(0xa78bfa, 1.2, 25);
+    const pointLight3 = new THREE.PointLight(textColor, 1.2, 25);
     pointLight3.position.set(0, 0, 8);
     scene.add(pointLight3);
 
@@ -150,8 +158,8 @@ export default function NeuralNetwork3D({
     // --- nodes (instanced icosahedrons) ---
     const nodeGeo = new THREE.IcosahedronGeometry(0.18, 1);
     const nodeMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      emissive: 0x6366f1,
+      color: textColor,
+      emissive: accentColor,
       emissiveIntensity: 0.5,
       roughness: 0.3,
       metalness: 0.7,
@@ -162,7 +170,7 @@ export default function NeuralNetwork3D({
     const nodeGlows = [];
     const glowGeo = new THREE.SphereGeometry(0.35, 12, 12);
     const glowMat = new THREE.MeshBasicMaterial({
-      color: 0x6366f1,
+      color: accentColor,
       transparent: true,
       opacity: 0.12,
       blending: THREE.AdditiveBlending,
@@ -170,8 +178,8 @@ export default function NeuralNetwork3D({
     });
     disposables.push(glowGeo, glowMat);
 
-    nodes.forEach((node, i) => {
-      const color = nodeColor(node.layer);
+    nodes.forEach((node) => {
+      const color = nodeColor(node.layer, palette);
 
       const m = new THREE.Mesh(nodeGeo, nodeMat.clone());
       m.material.emissive.copy(color);
@@ -202,7 +210,7 @@ export default function NeuralNetwork3D({
     edgeGeo.setAttribute("position", new THREE.BufferAttribute(edgePositions, 3));
     const edgeColors = new Float32Array(edges.length * 6);
     edges.forEach(([si], ei) => {
-      const c = nodeColor(nodes[si].layer);
+      const c = nodeColor(nodes[si].layer, palette);
       const o = ei * 6;
       edgeColors[o] = c.r; edgeColors[o + 1] = c.g; edgeColors[o + 2] = c.b;
       edgeColors[o + 3] = c.r; edgeColors[o + 4] = c.g; edgeColors[o + 5] = c.b;
@@ -223,7 +231,7 @@ export default function NeuralNetwork3D({
     const PULSE_COUNT = Math.min(edges.length, 60);
     const pulseGeo = new THREE.SphereGeometry(0.06, 6, 6);
     const pulseMat = new THREE.MeshBasicMaterial({
-      color: 0x06b6d4,
+      color: accentColor,
       transparent: true,
       opacity: 0.9,
       blending: THREE.AdditiveBlending,
@@ -250,8 +258,8 @@ export default function NeuralNetwork3D({
     // --- central icosahedron wireframe (glass) ---
     const coreGeo = new THREE.IcosahedronGeometry(1.2, 1);
     const coreMat = new THREE.MeshPhysicalMaterial({
-      color: 0x6366f1,
-      emissive: 0x2a1f6e,
+      color: accentColor,
+      emissive: accentColor,
       emissiveIntensity: 0.3,
       roughness: 0.05,
       metalness: 0.1,
@@ -269,7 +277,7 @@ export default function NeuralNetwork3D({
     // inner glow sphere for the core
     const coreGlowGeo = new THREE.SphereGeometry(0.8, 16, 16);
     const coreGlowMat = new THREE.MeshBasicMaterial({
-      color: 0x6366f1,
+      color: accentColor,
       transparent: true,
       opacity: 0.08,
       blending: THREE.AdditiveBlending,
@@ -283,7 +291,7 @@ export default function NeuralNetwork3D({
     const beamCount = 6;
     const beamGeo = new THREE.CylinderGeometry(0.015, 0.06, 10, 4, 1, true);
     const beamMat = new THREE.MeshBasicMaterial({
-      color: 0xa78bfa,
+      color: textColor,
       transparent: true,
       opacity: 0.06,
       blending: THREE.AdditiveBlending,
@@ -314,7 +322,7 @@ export default function NeuralNetwork3D({
     }
     ambParticleGeo.setAttribute("position", new THREE.BufferAttribute(ambPos, 3));
     const ambParticleMat = new THREE.PointsMaterial({
-      color: 0xa78bfa,
+      color: secondaryColor,
       size: 0.04,
       transparent: true,
       opacity: 0.5,
@@ -389,7 +397,7 @@ export default function NeuralNetwork3D({
       const colorAttr = edgeGeo.attributes.color;
       const colorArr = colorAttr.array;
       edges.forEach(([si], ei) => {
-        const c = nodeColor(nodes[si].layer);
+        const c = nodeColor(nodes[si].layer, palette);
         const brightness = 0.5 + Math.sin(t * 0.8 * speed + ei * 0.3) * 0.5;
         tmpColor.copy(c).multiplyScalar(brightness);
         const o = ei * 6;
@@ -462,13 +470,13 @@ export default function NeuralNetwork3D({
         host.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [themeRevision]);
 
   return (
     <div
       ref={hostRef}
       className={className}
-      style={{ position: "relative", overflow: "hidden", background: "#080B14", ...style }}
+      style={{ position: "relative", overflow: "hidden", background: "var(--bg-primary)", ...style }}
       aria-hidden="true"
       data-fallback="false"
     />

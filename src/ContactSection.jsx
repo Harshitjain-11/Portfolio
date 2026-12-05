@@ -13,24 +13,24 @@ import { IDENTITY, SOCIAL_LINKS } from "./portfolioData";
 
 /* ── Inline styles (dark-theme design tokens) ──────────────────── */
 const palette = {
-  bg: "#080B14",
-  surface: "#111827",
-  surfaceElevated: "#161F30",
-  primary: "#6366F1",
-  secondary: "#06B6D4",
-  highlight: "#A78BFA",
-  textPrimary: "#F8FAFC",
-  textSecondary: "#94A3B8",
-  textMuted: "#64748B",
-  border: "rgba(148,163,184,0.14)",
-  success: "#22C55E",
-  error: "#EF4444",
+  bg: "var(--bg-primary)",
+  surface: "var(--surface)",
+  surfaceElevated: "var(--surface-elevated)",
+  primary: "var(--accent)",
+  secondary: "var(--accent)",
+  highlight: "var(--text-primary)",
+  textPrimary: "var(--text-primary)",
+  textSecondary: "var(--text-secondary)",
+  textMuted: "var(--text-muted)",
+  border: "var(--border)",
+  success: "var(--success)",
+  error: "var(--error)",
 };
 
 const font = {
-  heading: "'Space Grotesk', sans-serif",
-  body: "'Inter', sans-serif",
-  mono: "'JetBrains Mono', monospace",
+  heading: "var(--font-display)",
+  body: "var(--font-body)",
+  mono: "var(--font-mono)",
 };
 
 /* ── Helpers ────────────────────────────────────────────────────── */
@@ -129,7 +129,7 @@ export default function ContactSection() {
 
   const inputFocus = {
     borderColor: palette.primary,
-    boxShadow: `0 0 0 3px ${palette.primary}33`,
+    boxShadow: "0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent)",
   };
 
   function fieldStyle(name) {
@@ -162,7 +162,7 @@ export default function ContactSection() {
           width: 700,
           height: 700,
           transform: "translateX(-50%)",
-          background: `radial-gradient(circle, ${palette.primary}0A 0%, transparent 70%)`,
+          background: "transparent",
           pointerEvents: "none",
         }}
       />
@@ -210,7 +210,7 @@ export default function ContactSection() {
             }}
           >
             Have an Interesting Idea?{" "}
-            <span style={{ color: palette.primary }}>Let's Build Something.</span>
+            <span style={{ color: palette.primary }}>Let&apos;s Build Something.</span>
           </h2>
           <p
             style={{
@@ -222,7 +222,7 @@ export default function ContactSection() {
               lineHeight: 1.7,
             }}
           >
-            I'm always interested in meaningful engineering challenges,
+            I&apos;m always interested in meaningful engineering challenges,
             collaborative projects, and exciting opportunities.
           </p>
         </header>
@@ -474,8 +474,8 @@ export default function ContactSection() {
                 justifyContent: "center",
                 gap: 10,
                 padding: "14px 28px",
-                background: `linear-gradient(135deg, ${palette.primary}, ${palette.highlight})`,
-                color: "#fff",
+                background: "var(--accent)",
+                color: "var(--accent-ink)",
                 fontFamily: font.heading,
                 fontWeight: 600,
                 fontSize: "0.95rem",
@@ -511,8 +511,8 @@ export default function ContactSection() {
                   gap: 10,
                   padding: "14px 16px",
                   borderRadius: 10,
-                  background: `${palette.success}14`,
-                  border: `1px solid ${palette.success}33`,
+                  background: "color-mix(in srgb, var(--success) 8%, transparent)",
+                  border: "1px solid color-mix(in srgb, var(--success) 22%, transparent)",
                 }}
               >
                 <CheckCircle size={20} color={palette.success} style={{ flexShrink: 0, marginTop: 2 }} />
@@ -524,7 +524,7 @@ export default function ContactSection() {
                     lineHeight: 1.5,
                   }}
                 >
-                  Message sent successfully! I'll get back to you soon.
+                  Message sent successfully! I&apos;ll get back to you soon.
                 </span>
               </div>
             )}
@@ -539,8 +539,8 @@ export default function ContactSection() {
                   gap: 10,
                   padding: "14px 16px",
                   borderRadius: 10,
-                  background: `${palette.error}14`,
-                  border: `1px solid ${palette.error}33`,
+                  background: "color-mix(in srgb, var(--error) 8%, transparent)",
+                  border: "1px solid color-mix(in srgb, var(--error) 22%, transparent)",
                 }}
               >
                 <AlertCircle size={20} color={palette.error} style={{ flexShrink: 0, marginTop: 2 }} />
@@ -626,7 +626,7 @@ export default function ContactSection() {
                     height: 10,
                     borderRadius: "50%",
                     background: palette.success,
-                    boxShadow: `0 0 8px ${palette.success}88`,
+                    boxShadow: "none",
                     display: "inline-block",
                     animation: "pulse-dot 2s ease-in-out infinite",
                   }}
@@ -651,8 +651,8 @@ export default function ContactSection() {
                   margin: 0,
                 }}
               >
-                I'm currently open to internships, collaborative projects, and
-                freelance opportunities. Let's discuss how I can contribute.
+                I&apos;m currently open to internships, collaborative projects, and
+                freelance opportunities. Let&apos;s discuss how I can contribute.
               </p>
             </div>
 
@@ -678,7 +678,7 @@ export default function ContactSection() {
                   width: 48,
                   height: 48,
                   borderRadius: 12,
-                  background: `${palette.primary}18`,
+                  background: "color-mix(in srgb, var(--accent) 10%, var(--surface))",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -810,14 +810,14 @@ export default function ContactSection() {
         }
         .contact-social-link:hover {
           color: ${palette.primary} !important;
-          border-color: ${palette.primary}44 !important;
-          background: ${palette.primary}11 !important;
+          border-color: var(--accent) !important;
+          background: transparent !important;
         }
         .contact-submit:hover:not(:disabled) {
           transform: translateY(-1px);
         }
         .contact-email-card:hover {
-          border-color: ${palette.primary}44 !important;
+          border-color: var(--accent) !important;
           transform: translateY(-2px);
         }
         @media (max-width: 768px) {

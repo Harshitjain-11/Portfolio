@@ -1,0 +1,112 @@
+:root {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --page-gutter: clamp(1rem, 5vw, 5rem);
+  --baseline-step: 0.5rem;
+
+  --type-xs: clamp(0.72rem, 0.68rem + 0.15vw, 0.8rem);
+  --type-sm: clamp(0.875rem, 0.84rem + 0.18vw, 0.98rem);
+  --type-base: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --type-lg: clamp(1.2rem, 1.08rem + 0.6vw, 1.55rem);
+  --type-xl: clamp(1.6rem, 1.28rem + 1.6vw, 2.6rem);
+  --type-display: clamp(2.7rem, 1.5rem + 5vw, 6.8rem);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --line-width: 1px;
+  --space-xs: var(--space-1);
+  --space-sm: var(--space-2);
+  --space-md: var(--space-4);
+  --space-lg: var(--space-6);
+  --space-xl: var(--space-8);
+  --space-2xl: var(--space-12);
+  --space-3xl: var(--space-16);
+  --space-4xl: var(--space-24);
+  --radius-sm: 0.25rem;
+  --radius-md: 0.35rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --shadow-glow: none;
+}
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-primary: #0C0E10;
+  --bg-secondary: #101316;
+  --surface: #14171A;
+  --surface-elevated: #191D20;
+  --text-primary: #E9E6DF;
+  --text-secondary: #B4B5B2;
+  --text-muted: #8A8F94;
+  --border: #23282D;
+  --border-hover: #3A4248;
+  --accent: #FF4F2E;
+  --accent-strong: #FF4F2E;
+  --accent-ink: #0C0E10;
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--bg-primary) 24%, transparent);
+  --shadow-md: 0 8px 24px color-mix(in srgb, var(--bg-primary) 22%, transparent);
+  --error: #FF735C;
+  --success: var(--text-secondary);
+  --warning: var(--text-muted);
+  --primary: var(--text-primary);
+  --secondary: var(--text-secondary);
+  --highlight: var(--text-primary);
+  --shadow-lg: var(--shadow-md);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-primary: #EEEAE0;
+  --bg-secondary: #E5E0D4;
+  --surface: #F6F3EA;
+  --surface-elevated: #FBF9F3;
+  --text-primary: #14120E;
+  --text-secondary: #49463E;
+  --text-muted: #6B665B;
+  --border: #D8D2C3;
+  --border-hover: #BDB5A2;
+  --accent: #BE331B;
+  --accent-strong: #BE331B;
+  --accent-ink: #FFF9F0;
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--text-primary) 6%, transparent);
+  --shadow-md: 0 8px 24px color-mix(in srgb, var(--text-primary) 8%, transparent);
+  --error: #A52E1A;
+  --success: var(--text-secondary);
+  --warning: var(--text-muted);
+  --primary: var(--text-primary);
+  --secondary: var(--text-secondary);
+  --highlight: var(--text-primary);
+  --shadow-lg: var(--shadow-md);
+}
+
+:root {
+  font-family: var(--font-body);
+  font-size: var(--type-base);
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}

@@ -4,7 +4,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#080B14" />
+  <meta name="theme-color" content="#0C0E10" />
+  <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <script>
+    (() => {
+      let theme;
+      try { theme = localStorage.getItem("portfolio-theme"); } catch { /* Storage may be disabled. */ }
+      if (theme !== "light" && theme !== "dark") {
+        theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.dataset.theme = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#EEEAE0" : "#0C0E10";
+    })();
+  </script>
   <meta name="description"
     content="Harshit Jain — AI/ML Engineer & Full-Stack Developer. Building intelligent applications, NLP chatbots, computer-vision systems, and scalable web platforms." />
   <meta property="og:title" content="Harshit Jain — AI/ML Engineer & Software Developer" />
@@ -36,12 +48,6 @@
 
   <title>Harshit Jain — AI/ML Engineer & Software Developer</title>
 
-  <!-- Fonts: Space Grotesk (headings), Inter (body), JetBrains Mono (code) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-    rel="stylesheet">
 </head>
 
 <body>

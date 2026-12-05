@@ -38,7 +38,6 @@ export default function ProjectConstellation({ projects }) {
   return <div className="project-constellation">
     <div className="constellation-map" aria-label="Three connected project nodes">
       <svg className="constellation-path" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="project-path-gradient"><stop stopColor="#788fff"/><stop offset=".52" stopColor="#a6b4ff"/><stop offset="1" stopColor="#c7fa62"/></linearGradient></defs>
         <path className="path-ghost" d="M90 186 C222 15 326 346 510 260 S787 48 1006 169 S1094 264 1130 170"/>
         <path className="path-main" d="M90 186 C222 15 326 346 510 260 S787 48 1006 169 S1094 264 1130 170"/>
       </svg>

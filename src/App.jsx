@@ -1,9 +1,9 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, lazy, Suspense } from "react";
 import {
-  ArrowDown, ArrowDownRight, ArrowUpRight, Github, Linkedin, Mail,
-  MoveUpRight, Download, Moon, Sun, Menu, X, ChevronRight,
+  ArrowDown, ArrowUpRight, Github, Linkedin, Mail,
+  Download, Moon, Sun, Menu, X, ChevronRight,
   Code, Brain, Globe, Database, Wrench, Sparkles, Eye, Search,
-  Layers, Server, ExternalLink
+  Layers, Server
 } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -12,6 +12,7 @@ import ProjectConstellation from "./ProjectConstellation.jsx";
 import CredentialCarousel from "./CredentialCarousel.jsx";
 import ContactSection from "./ContactSection.jsx";
 import FooterSection from "./FooterSection.jsx";
+import { gsapDuration, gsapEase } from "./motion/tokens.js";
 import {
   IDENTITY, SOCIAL_LINKS, PROJECTS, SKILLS, CREDENTIALS,
   NAV_ITEMS, JOURNEY, CURRENT_FOCUS
@@ -40,11 +41,7 @@ function SkillIcon({ name, size = 20 }) {
 // ── Navigation ───────────────────────────────────────────────────
 
 function getSavedTheme() {
-  try {
-    return window.localStorage.getItem("portfolio-theme") === "light" ? "light" : "dark";
-  } catch {
-    return "dark";
-  }
+  return document.documentElement.dataset.theme || "dark";
 }
 
 function Navigation({ activeSection, scrolled }) {
@@ -55,13 +52,25 @@ function Navigation({ activeSection, scrolled }) {
     document.documentElement.setAttribute("data-theme", theme);
   }, [theme]);
 
-  const toggleTheme = () => {
+  const toggleTheme = (event) => {
     const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    try {
-      window.localStorage.setItem("portfolio-theme", next);
-    } catch {
-      // Keep the current choice for this visit when storage is unavailable.
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const root = document.documentElement;
+    root.style.setProperty("--theme-origin-x", `${bounds.left + bounds.width / 2}px`);
+    root.style.setProperty("--theme-origin-y", `${bounds.top + bounds.height / 2}px`);
+    const update = () => {
+      root.dataset.theme = next;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#EEEAE0" : "#0C0E10");
+      setTheme(next);
+      document.dispatchEvent(new Event("portfolio-theme-change"));
+      try { window.localStorage.setItem("portfolio-theme", next); } catch { /* Storage may be disabled. */ }
+    };
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reducedMotion && document.startViewTransition) document.startViewTransition(update);
+    else {
+      if (!reducedMotion) root.classList.add("theme-fade");
+      update();
+      window.setTimeout(() => root.classList.remove("theme-fade"), 200);
     }
   };
 
@@ -78,6 +87,11 @@ function Navigation({ activeSection, scrolled }) {
               key={item.href}
               href={item.href}
               className={activeSection === item.href.slice(1) ? "is-active" : ""}
+              onPointerMove={(event) => {
+                const bounds = event.currentTarget.getBoundingClientRect();
+                event.currentTarget.style.setProperty("--nav-x", `${event.clientX - bounds.left}px`);
+                event.currentTarget.style.setProperty("--nav-y", `${event.clientY - bounds.top}px`);
+              }}
               onClick={() => setMobileOpen(false)}
             >
               {item.label}
@@ -99,7 +113,7 @@ function Navigation({ activeSection, scrolled }) {
             <Download size={14} />
             <span>Resume</span>
           </a>
-          <button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>
+          <button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} aria-pressed={theme === "light"}>
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
           <button className="mobile-menu-btn" onClick={() => setMobileOpen(!mobileOpen)} aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen}>
@@ -127,7 +141,7 @@ function HeroSection({ introDone }) {
           </div>
 
           <h1 data-reveal>
-            Building <span className="gradient-text">Intelligent</span>
+            Building <span className="accent-word">Intelligent</span>
             <br />Solutions for a
             <br />Smarter Future.
           </h1>
@@ -144,7 +158,7 @@ function HeroSection({ introDone }) {
               <Download size={16} /> Download Resume
             </a>
             <a className="btn-ghost" href="#contact">
-              Let's Connect <ArrowUpRight size={16} />
+              Let&apos;s Connect <ArrowUpRight size={16} />
             </a>
           </div>
 
@@ -184,21 +198,21 @@ function AboutSection() {
       <SectionLabel>ABOUT ME</SectionLabel>
       <div className="about-grid">
         <div className="about-copy">
-          <h2 data-reveal>Beyond the <span>Code.</span></h2>
+          <h2 className="skiper-scroll-text">Beyond the <span>Code.</span></h2>
           <p data-reveal>
             My journey into Computer Science began with a fascination for how software can solve real problems.
-            Specializing in AI & Machine Learning at ITM Gwalior, I've channeled that curiosity into building
+            Specializing in AI & Machine Learning at ITM Gwalior, I&apos;ve channeled that curiosity into building
             practical applications — from NLP chatbots that handle college enquiries to computer vision systems
             that work with consumer hardware.
           </p>
           <p data-reveal>
             I believe the best engineering comes from understanding the problem deeply before writing a single
-            line of code. Whether it's designing intent classification for multilingual queries or architecting
+            line of code. Whether it&apos;s designing intent classification for multilingual queries or architecting
             microservice communication between Python and Node.js, I focus on solutions that actually work
             in the real world.
           </p>
           <p data-reveal>
-            Right now, I'm exploring the intersection of large language models and practical software engineering,
+            Right now, I&apos;m exploring the intersection of large language models and practical software engineering,
             building the bridge between AI research and products people can use.
           </p>
         </div>
@@ -308,11 +322,11 @@ function ProjectsSection() {
 
 function JourneySection() {
   const typeColors = {
-    education: "#6366F1",
-    internship: "#06B6D4",
-    project: "#22C55E",
-    certification: "#F59E0B",
-    badge: "#A78BFA",
+    education: "var(--accent)",
+    internship: "var(--accent)",
+    project: "var(--accent)",
+    certification: "var(--accent)",
+    badge: "var(--text-primary)",
   };
 
   return (
@@ -327,7 +341,7 @@ function JourneySection() {
         <div className="timeline-line" aria-hidden="true" />
         {JOURNEY.slice().reverse().map((item, index) => (
           <div className="timeline-item" key={`${item.title}-${index}`} data-reveal>
-            <div className="timeline-marker" style={{ "--marker-color": typeColors[item.type] || "#6366F1" }}>
+            <div className="timeline-marker" style={{ "--marker-color": typeColors[item.type] || "var(--accent)" }}>
               <span className="timeline-dot" />
             </div>
             <div className="timeline-content">
@@ -368,7 +382,7 @@ function CredentialsSection() {
       <SectionLabel>CERTIFICATIONS & ACHIEVEMENTS</SectionLabel>
       <div className="credentials-header">
         <h2 data-reveal>Progress, with <span>Receipts.</span></h2>
-        <p data-reveal>Verified certifications, internships, and badges orbiting in sequence — drag, click, or pause to inspect any credential.</p>
+        <p data-reveal>Credentials rotate gently on their own — drag, click, or pause to take a closer look.</p>
       </div>
 
       <div className="credential-profile-links" data-reveal>
@@ -398,7 +412,7 @@ function CredentialsSection() {
 function CurrentFocusSection() {
   return (
     <section className="focus-section wrap" id="focus">
-      <SectionLabel>WHAT I'M EXPLORING</SectionLabel>
+      <SectionLabel>WHAT I&apos;M EXPLORING</SectionLabel>
       <div className="focus-header">
         <h2 data-reveal>Current <span>Focus.</span></h2>
       </div>
@@ -422,12 +436,14 @@ export default function App() {
   const mainRef = useRef(null);
   const [activeSection, setActiveSection] = useState("top");
   const [scrolled, setScrolled] = useState(false);
-  const [introActive, setIntroActive] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const [introDone, setIntroDone] = useState(false);
+  const [introActive, setIntroActive] = useState(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    try { return window.sessionStorage.getItem("hj-intro-seen") !== "1"; } catch { return true; }
+  });
 
   function finishIntro() {
+    try { window.sessionStorage.setItem("hj-intro-seen", "1"); } catch { /* Session storage can be disabled. */ }
     setIntroActive(false);
-    setIntroDone(true);
   }
 
   // Section tracking + scroll progress
@@ -479,7 +495,7 @@ export default function App() {
           { autoAlpha: 0, y: 48, scale: 0.985, filter: "blur(12px)", clipPath: "inset(0 0 85% 0)" },
           {
             autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)", clipPath: "inset(0 0 0% 0)",
-            duration: 1.05, ease: "power4.out",
+            duration: gsapDuration.heading, ease: gsapEase.editorial,
             scrollTrigger: { trigger: heading, start: "top 82%", toggleActions: "play none none reverse", fastScrollEnd: true },
           },
         );
@@ -492,9 +508,9 @@ export default function App() {
           { autoAlpha: 0, y: isHero ? 22 : 42, x: isHero ? 0 : 8, scale: isHero ? 1 : 0.99, filter: isHero ? "blur(7px)" : "blur(8px)" },
           {
             autoAlpha: 1, y: 0, x: 0, scale: 1, filter: "blur(0px)",
-            duration: isHero ? 0.82 : 0.95,
+            duration: isHero ? gsapDuration.heroReveal : gsapDuration.sectionReveal,
             delay: isHero ? i * 0.09 : Math.min(i % 4, 3) * 0.055,
-            ease: "power4.out",
+            ease: gsapEase.editorial,
             scrollTrigger: { trigger: el, start: isHero ? "top 88%" : "top 84%", toggleActions: "play none none reverse", fastScrollEnd: true },
           },
         );
