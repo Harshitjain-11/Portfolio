@@ -2198,8 +2198,8 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
 .bit-shell { fill: var(--accent); }
 .bit-shell-shade { fill: color-mix(in srgb, var(--accent) 78%, var(--text-primary)); }
 .bit-highlight { fill: color-mix(in srgb, var(--accent) 62%, white); }
-.bit-eye { fill: var(--bg-primary); }
-.bit-eye-line { fill: none; stroke: var(--bg-primary); stroke-width: 7; stroke-linecap: round; }
+.bit-eye { fill: var(--mascot-eye); }
+.bit-eye-line { fill: none; stroke: var(--mascot-eye); stroke-width: 7; stroke-linecap: round; }
 .bit-eye-highlight { fill: var(--surface); }
 .bit-body.is-curious { transform-box: fill-box; transform-origin: center bottom; transform: rotate(-5deg); }
 .bit-sleep-z { fill: var(--text-primary); font: 700 22px var(--font-display); animation: bit-z 1.4s ease-in-out infinite; }
@@ -2302,4 +2302,17 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
   .contact-form { grid-template-columns: 1fr; }
   .contact-field:nth-child(4), .contact-form-status { grid-column: auto; }
   .footer-bottom { flex-direction: column; }
+}
+.process-pin { box-sizing: border-box; height: clamp(390px, 62vh, 700px); margin-block: 2rem; overflow: hidden; border-block: 1px solid var(--border); }
+.process-strip { display: flex; width: max-content; height: 100%; min-height: 0; margin: 0; border: 0; }
+.process-step { box-sizing: border-box; flex: 0 0 clamp(260px, 34vw, 380px); min-height: 0; padding: clamp(1.25rem, 4vw, 3rem); border-right: 1px solid var(--border); border-bottom: 0 !important; }
+.process-step strong { max-width: 11ch; font-size: clamp(1.5rem, 3.2vw, 2.7rem); line-height: 1.05; }
+@media (max-width: 768px) {
+  .process-pin { height: 60vh; min-height: 360px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-color: var(--accent) var(--bg-secondary); }
+  .process-step { flex-basis: 82vw; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .process-pin { height: auto; max-height: none; overflow-x: auto; }
+  .process-strip { transform: none !important; }
+  .process-step { min-height: 14rem; }
 }

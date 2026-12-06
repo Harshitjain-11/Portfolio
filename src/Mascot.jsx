@@ -48,7 +48,10 @@ export default function Mascot({ mood = "idle" }) {
       if (duration) timer = window.setTimeout(() => alive && setMood("idle"), duration);
     };
     const onTheme = () => setMood(document.documentElement.dataset.theme === "dark" ? "sleepy" : "happy", 1500);
-    const onMood = (event) => setMood(event.detail?.mood || "idle", 1800);
+    const onMood = (event) => {
+      setMood(event.detail?.mood || "idle", 1800);
+      if (event.detail?.bounce && bodyRef.current) gsap.fromTo(bodyRef.current, { y: 0 }, { y: -9, yoyo: true, repeat: 1, duration: gsapDuration.mascotReaction, ease: gsapEase.entrance });
+    };
     const onHireOver = (event) => { if (event.target.closest?.(".hire-cta")) setMood("excited"); };
     const onHireOut = (event) => { if (event.target.closest?.(".hire-cta") && !event.relatedTarget?.closest?.(".hire-cta")) setMood("idle"); };
     const sectionObserver = new IntersectionObserver((entries) => {
@@ -59,6 +62,8 @@ export default function Mascot({ mood = "idle" }) {
     window.addEventListener("bit:mood", onMood);
     document.addEventListener("pointerover", onHireOver);
     document.addEventListener("pointerout", onHireOut);
+    document.addEventListener("focusin", onHireOver);
+    document.addEventListener("focusout", onHireOut);
 
     let idleTimer;
     const resetIdle = () => { window.clearTimeout(idleTimer); if (moodRef.current === "sleepy") setMood("idle"); idleTimer = window.setTimeout(() => setMood("sleepy"), 30000); };
@@ -78,6 +83,8 @@ export default function Mascot({ mood = "idle" }) {
       window.removeEventListener("bit:mood", onMood);
       document.removeEventListener("pointerover", onHireOver);
       document.removeEventListener("pointerout", onHireOut);
+      document.removeEventListener("focusin", onHireOver);
+      document.removeEventListener("focusout", onHireOut);
       ["pointermove", "keydown", "wheel", "touchstart"].forEach((type) => window.removeEventListener(type, resetIdle));
     };
   }, [reduced]);

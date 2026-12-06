@@ -12,15 +12,7 @@ export default function AsciiPortrait() {
   const pointerRef = useRef({ x: -1000, y: -1000, time: 0 });
   const [mode, setMode] = useState("ascii");
   const [photoReady, setPhotoReady] = useState(false);
-
-  useEffect(() => {
-    const img = new Image();
-    img.src = PORTRAIT_SRC;
-    img.onload = () => {
-      imageRef.current = img;
-      setPhotoReady(true);
-    };
-  }, []);
+  const [photoFailed, setPhotoFailed] = useState(false);
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -76,6 +68,8 @@ export default function AsciiPortrait() {
 
       ctx.fillStyle = paper;
       ctx.fillRect(0, 0, width, height);
+      ctx.font = `${cell}px "JetBrains Mono", monospace`;
+      ctx.textBaseline = "top";
       for (let y = 0; y < rows; y += 1) {
         for (let x = 0; x < cols; x += 1) {
           const i = (y * cols + x) * 4;
@@ -85,12 +79,20 @@ export default function AsciiPortrait() {
           const threshold = Math.max(0, Math.min(RAMP.length - 1, Math.floor(brightness * (RAMP.length - 1))));
           const char = progress < 1 && Math.random() > progress ? RAMP[Math.floor(Math.random() * RAMP.length)] : RAMP[threshold];
           const stagger = Math.max(0, Math.min(1, (progress - (x / cols) * 0.14 - (y / rows) * 0.14) / 0.72));
-          if (stagger <= 0 && progress < 1) continue;
+          if (stagger <= 0 && progress < 1) {
+            if (Math.random() < 0.075) {
+              ctx.globalAlpha = 0.3;
+              ctx.fillStyle = accent;
+              ctx.fillText(RAMP[Math.floor(Math.random() * RAMP.length)], x * cell, y * cell);
+            }
+            continue;
+          }
           ctx.globalAlpha = Math.min(1, stagger + localGlow);
           ctx.fillStyle = brightness > 0.72 || near > 0.55 ? accent : ink;
-          ctx.font = `${cell}px "JetBrains Mono", monospace`;
-          ctx.textBaseline = "top";
-          ctx.fillText(char, x * cell, y * cell);
+          const ripple = near * 1.6;
+          const offsetX = Math.sin((x + y) * 0.7 + now / 420) * ripple;
+          const offsetY = Math.cos((x - y) * 0.65 + now / 520) * ripple + ambient * 0.8;
+          ctx.fillText(char, x * cell + offsetX, y * cell + offsetY);
         }
       }
       ctx.globalAlpha = 1;
@@ -123,10 +125,12 @@ export default function AsciiPortrait() {
     const rect = frameRef.current.getBoundingClientRect();
     pointerRef.current = { x: event.clientX - rect.left, y: event.clientY - rect.top, time: performance.now() };
   };
+  const leavePointer = () => { pointerRef.current = { x: -1000, y: -1000, time: 0 }; };
 
   return (
-    <figure className="ascii-portrait" style={{ "--manual-photo": mode === "photo" ? 1 : 0 }} ref={frameRef} onPointerMove={movePointer}>
-      {photoReady ? <img className="ascii-portrait-photo" src={PORTRAIT_SRC} alt="Harshit Jain, AI and full-stack developer" /> : <div className="portrait-placeholder">Portrait placeholder — replace PORTRAIT_SRC</div>}
+    <figure className="ascii-portrait" style={{ "--manual-photo": mode === "photo" ? 1 : 0 }} ref={frameRef} onPointerMove={movePointer} onPointerLeave={leavePointer}>
+      <img className="ascii-portrait-photo" src={PORTRAIT_SRC} alt="Harshit Jain, AI and full-stack developer" loading="eager" fetchPriority="high" decoding="async" onLoad={(event) => { imageRef.current = event.currentTarget; setPhotoReady(true); }} onError={() => setPhotoFailed(true)} />
+      {photoFailed && <div className="portrait-placeholder">Portrait placeholder — replace PORTRAIT_SRC</div>}
       <canvas ref={canvasRef} className="ascii-portrait-canvas" aria-hidden="true" />
       <figcaption className="portrait-meta"><span>HJ-01 / GWALIOR</span><span>ASCII FIELD</span></figcaption>
       <div className="portrait-switch" role="group" aria-label="Portrait rendering">

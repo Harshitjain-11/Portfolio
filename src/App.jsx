@@ -130,7 +130,7 @@ function HeroSection() {
             </span>
           </div>
 
-          <h1 data-reveal>AI chatbots, RAG &amp; full-stack products <span className="hero-h1-tail">built to ship.</span></h1>
+        <h1 data-reveal>AI chatbots, RAG &amp; full-stack products <span className="hero-h1-tail">built to ship.</span></h1>
 
           <p className="hero-description" data-reveal>
             {IDENTITY.heroDescription}
@@ -170,7 +170,7 @@ function AboutSection() {
   return (
     <section className="about-section wrap" id="about">
       <SectionLabel>ABOUT</SectionLabel>
-      <div className="about-editorial"><h2 data-reveal>Useful software starts with a clear problem.</h2>
+      <div className="about-editorial"><h2 data-reveal data-scramble>Useful software starts with a clear problem.</h2>
         <div className="about-copy">
           <p>I&apos;m Harshit, a developer in Gwalior, India. I build practical AI features and full-stack products around them.</p>
           <p>My recent work spans an NLP enquiry assistant, a restaurant ordering and booking product, and a Flask/OpenCV vision tool.</p>
@@ -184,7 +184,7 @@ function AboutSection() {
 
 function SkillsSection() {
   return <section className="skills-section wrap" id="stack"><SectionLabel>STACK</SectionLabel>
-    <div className="skills-header"><h2 data-reveal>Tools used in shipped work.</h2><p data-reveal>A grouped working stack, without ratings or proficiency bars.</p></div>
+    <div className="skills-header"><h2 data-reveal data-scramble>Tools used in shipped work.</h2><p data-reveal>A grouped working stack, without ratings or proficiency bars.</p></div>
     <div className="stack-list">{Object.values(SKILLS).map((group) => <div className="stack-row" key={group.title}><h3>{group.title}</h3><p>{group.items.join(" · ")}</p></div>)}</div>
   </section>;
 }
@@ -195,7 +195,9 @@ function ProjectsSection() {
     if (!selectedProject) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const state = reduced ? null : Flip.getState('[data-flip-id="project-' + selectedProject.id + '"]');
+    const projectId = selectedProject.id;
     setSelectedProject(null);
+    requestAnimationFrame(() => document.querySelector('[data-project-id="' + projectId + '"]')?.focus());
     if (state) requestAnimationFrame(() => Flip.from(state, { duration: gsapDuration.sharedLayout, ease: gsapEase.editorial, absolute: true }));
   }, [selectedProject]);
   const openProject = (project) => {
@@ -205,7 +207,7 @@ function ProjectsSection() {
     if (state) requestAnimationFrame(() => Flip.from(state, { duration: gsapDuration.sharedLayout, ease: gsapEase.editorial, absolute: true }));
   };
   return <section className="projects-section wrap" id="projects"><SectionLabel>SELECTED WORK / 04</SectionLabel>
-    <div className="projects-header"><h2 data-reveal>Four projects. Four problems worth solving.</h2><p data-reveal>Open a case study for the problem, implementation, stack, and current outcome.</p></div>
+    <div className="projects-header"><h2 data-reveal data-scramble>Four projects. Four problems worth solving.</h2><p data-reveal>Open a case study for the problem, implementation, stack, and current outcome.</p></div>
     {!selectedProject && <div className="project-list" data-reveal>{PROJECTS.map((project) => <button className="project-row" type="button" key={project.id} data-project-id={project.id} data-flip-id={'project-' + project.id} onClick={() => openProject(project)}>
       <span className="project-row-number">{project.number}</span><span className="project-row-main"><strong>{project.name}</strong><small>{project.subtitle}</small></span><span className="project-row-type">{project.category}</span><ArrowUpRight size={18} aria-hidden="true" />
     </button>)}</div>}
@@ -214,6 +216,8 @@ function ProjectsSection() {
 }
 
 function ServicesSection() {
+  const processViewport = useRef(null);
+  const processTrack = useRef(null);
   const offers = [
     { title: "Business AI chatbot", detail: "A conversational assistant for FAQs, enquiries, or a defined customer workflow." },
     { title: "RAG over your documents", detail: "Search and grounded answers across a set of internal or customer-facing documents." },
@@ -221,10 +225,30 @@ function ServicesSection() {
     { title: "Computer-vision utility", detail: "A browser-facing detection or recognition workflow built around an agreed image or video task." },
   ];
   const steps = ["Scope the user problem", "Map the data and system", "Build in reviewable slices", "Test, deploy, and hand over"];
-  return <section className="services-section wrap" id="services"><SectionLabel>FREELANCE / SERVICES</SectionLabel>
-    <div className="services-heading"><h2 data-reveal>Small, clear engagements.</h2><p data-reveal>Every build starts with a short scope and a written estimate. Timeline: TODO — confirm a typical delivery window.</p></div>
+  useLayoutEffect(() => {
+    const viewport = processViewport.current;
+    const track = processTrack.current;
+    if (!viewport || !track || window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia("(max-width: 768px)").matches) return undefined;
+    gsap.registerPlugin(ScrollTrigger);
+    const tween = gsap.to(track, {
+      x: () => Math.min(0, viewport.clientWidth - track.scrollWidth),
+      ease: "none",
+      scrollTrigger: {
+        trigger: viewport,
+        start: "top top+=96",
+        end: () => "+=" + Math.max(0, track.scrollWidth - viewport.clientWidth),
+        pin: true,
+        scrub: gsapDuration.processScrub,
+        invalidateOnRefresh: true,
+      },
+    });
+    return () => { tween.scrollTrigger?.kill(); tween.kill(); };
+  }, []);
+
+  return <section className="services-section wrap" id="services"><SectionLabel>SERVICES / FREELANCE</SectionLabel>
+    <div className="services-heading"><h2 data-reveal data-scramble>Small, clear engagements.</h2><p data-reveal>Every build starts with a short scope and a written estimate. Timeline: TODO — confirm a typical delivery window.</p></div>
     <div className="service-list">{offers.map((offer, index) => <article className="service-row" key={offer.title}><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{offer.title}</h3><p>{offer.detail}</p></div></article>)}</div>
-    <div className="process-strip" aria-label="Four-step delivery process">{steps.map((step, index) => <div className="process-step" key={step}><span>{String(index + 1).padStart(2, "0")}</span><strong>{step}</strong></div>)}</div>
+    <div className="process-pin" ref={processViewport} aria-label="Four-step delivery process"><div className="process-strip" ref={processTrack}>{steps.map((step, index) => <div className="process-step" key={step}><span>{String(index + 1).padStart(2, "0")}</span><strong>{step}</strong></div>)}</div></div>
     <a className="btn-primary" href="#contact">Start a project <ArrowUpRight size={16} /></a>
   </section>;
 }
@@ -232,7 +256,7 @@ function ServicesSection() {
 function CredentialsSection() {
   const credentials = [...CREDENTIALS.certifications.filter((item) => !/internship|campus recruitment/i.test(item.title)), ...CREDENTIALS.badges].slice(0, 5);
   return <section className="credentials-section wrap" id="credentials"><SectionLabel>CREDENTIALS</SectionLabel>
-    <div className="credentials-header"><h2 data-reveal>Selected credentials.</h2><p data-reveal>Short list; issuer names and dates follow the supplied records.</p></div>
+    <div className="credentials-header"><h2 data-reveal data-scramble>Selected credentials.</h2><p data-reveal>Short list; issuer names and dates follow the supplied records.</p></div>
     <ul className="credential-list">{credentials.map((item) => <li key={item.title}><strong>{item.title}</strong><span>{item.issuer}</span><time>{item.date}</time></li>)}</ul>
     <div className="credential-profile-links">{CREDENTIALS.profiles.map((profile) => <a key={profile.platform} href={profile.url} target="_blank" rel="noreferrer">Full set: {profile.platform} <ArrowUpRight size={13} /></a>)}</div>
   </section>;
@@ -312,6 +336,27 @@ export default function App() {
         );
       });
 
+      gsap.utils.toArray("h2[data-scramble]").forEach((heading) => {
+        const original = heading.textContent;
+        const alphabet = "#*+=:.ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        heading.setAttribute("aria-label", original);
+        ScrollTrigger.create({
+          trigger: heading,
+          start: "top 88%",
+          end: "top 52%",
+          scrub: true,
+          onUpdate: (self) => {
+            const settled = Math.floor(self.progress * original.length);
+            heading.textContent = Array.from(original, (character, index) => {
+              if (character === " " || index < settled) return character;
+              return alphabet[(index * 17 + Math.floor(self.progress * 29)) % alphabet.length];
+            }).join("");
+          },
+          onLeave: () => { heading.textContent = original; },
+          onLeaveBack: () => { heading.textContent = original; },
+        });
+      });
+
       // Animate all other data-reveal elements
       gsap.utils.toArray("[data-reveal]").filter((el) => !titleSet.has(el)).forEach((el, i) => {
         const isHero = el.closest(".hero");
@@ -328,6 +373,18 @@ export default function App() {
       });
 
       refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
+
+      const hireCta = root.querySelector(".hire-cta");
+      if (hireCta && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        const moveMagnet = (event) => {
+          const bounds = hireCta.getBoundingClientRect();
+          gsap.to(hireCta, { x: (event.clientX - bounds.left - bounds.width / 2) * 0.12, y: (event.clientY - bounds.top - bounds.height / 2) * 0.16, duration: gsapDuration.magneticReturn, ease: gsapEase.standard, overwrite: true });
+        };
+        const resetMagnet = () => gsap.to(hireCta, { x: 0, y: 0, duration: gsapDuration.magneticReturn, ease: gsapEase.editorial, overwrite: true });
+        hireCta.addEventListener("pointermove", moveMagnet);
+        hireCta.addEventListener("pointerleave", resetMagnet);
+        context.add(() => { hireCta.removeEventListener("pointermove", moveMagnet); hireCta.removeEventListener("pointerleave", resetMagnet); });
+      }
     }, root);
 
     return () => { cancelAnimationFrame(refreshFrame); context.revert(); };

@@ -14,6 +14,7 @@
   --space-24: 6rem;
   --page-gutter: clamp(1rem, 5vw, 5rem);
   --baseline-step: 0.5rem;
+  --mascot-eye: #0C0E10;
 
   --type-xs: clamp(0.72rem, 0.68rem + 0.15vw, 0.8rem);
   --type-sm: clamp(0.875rem, 0.84rem + 0.18vw, 0.98rem);

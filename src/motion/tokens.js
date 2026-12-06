@@ -16,4 +16,5 @@ export const gsapDuration = Object.freeze({
   magneticReturn: 0.6,
   sectionHeading: 0.7,
   processPin: 1,
+  processScrub: 0.85,
 });

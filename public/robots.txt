@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://harshitjain.dev/sitemap.xml
