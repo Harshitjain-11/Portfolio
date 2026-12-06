@@ -37,7 +37,7 @@ export const PROJECTS = [
     problem: "Restaurant customers move between separate flows for ordering, table reservations, and questions about the menu.",
     built: "A full-stack restaurant ordering and table-booking experience with an AI chatbot for customer questions.",
     stack: ["Node.js", "Express", "MySQL", "Socket.IO", "Flask", "scikit-learn", "spaCy"],
-    outcome: "TODO — add a verified outcome or metric.", live: "TODO", repo: "TODO",
+    outcome: "TODO — add a verified outcome or metric.", live: "TODO", repo: "https://github.com/Harshitjain-11/DINEaus",
   },
   {
     id: "campusassist", number: "02", name: "CampusAssist", subtitle: "NLP enquiry assistant deployed on Railway",
@@ -45,7 +45,7 @@ export const PROJECTS = [
     problem: "Students need answers to common institutional questions without waiting for a staff response.",
     built: "An NLP college-enquiry chatbot using a hybrid intent-classification pipeline and a structured knowledge base; deployed on Railway.",
     stack: ["Python", "Flask", "NLTK", "scikit-learn", "TF-IDF", "SQLite", "Railway"],
-    outcome: "Deployed on Railway. TODO — add verified usage or quality metrics.", live: "TODO", repo: "TODO",
+    outcome: "Deployed on Railway. TODO — add verified usage or quality metrics.", live: "https://college-enquiry-chatbot-production.up.railway.app/", repo: "https://github.com/Harshitjain-11/College-Enquiry-Chatbot",
   },
   {
     id: "nova-ai", number: "03", name: "Nova AI", subtitle: "Real-time conversational AI companion with particle visualization",
