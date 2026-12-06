@@ -11,7 +11,7 @@ export const IDENTITY = {
   email: "harshitjainp887@gmail.com",
   location: "Gwalior, India",
   availability: "Open to full-time roles & freelance",
-  resumeUrl: "/resume.pdf", // TODO: add the current resume PDF at this path.
+  resumeUrl: "/resume.pdf",
 };
 
 export const SOCIAL_LINKS = {

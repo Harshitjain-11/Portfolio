@@ -49,7 +49,7 @@ export default function ContactSection() {
           <a href={"mailto:" + SOCIAL_LINKS.email}><Mail size={18} /><span><small>Email</small>{SOCIAL_LINKS.email}</span><ArrowUpRight size={15} /></a>
           <a href={SOCIAL_LINKS.github} target="_blank" rel="noreferrer"><Github size={18} /><span><small>GitHub</small>Harshitjain-11</span><ArrowUpRight size={15} /></a>
           <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noreferrer"><Linkedin size={18} /><span><small>LinkedIn</small>Harshit Jain</span><ArrowUpRight size={15} /></a>
-          <a href={IDENTITY.resumeUrl} download><span><small>Resume</small>Download PDF <span className="todo-note">TODO: add resume.pdf</span></span><ArrowUpRight size={15} /></a>
+          <a href={IDENTITY.resumeUrl} download><span><small>Resume</small>Download PDF</span><ArrowUpRight size={15} /></a>
         </aside>
       </div>
     </section>
