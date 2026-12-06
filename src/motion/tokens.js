@@ -12,4 +12,8 @@ export const gsapDuration = Object.freeze({
   mascotBreath: 2.8,
   mascotAntenna: 1.6,
   mascotReaction: 0.32,
+  sharedLayout: 0.72,
+  magneticReturn: 0.6,
+  sectionHeading: 0.7,
+  processPin: 1,
 });

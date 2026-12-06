@@ -1,23 +1,20 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
-  ArrowDown, ArrowUpRight, Github, Linkedin,
-  Download, Moon, Sun, Menu, X,
-  Code, Brain, Globe, Database, Wrench, Sparkles, Eye, Search,
-  Layers, Server
+  ArrowDown, ArrowUpRight, Github, Linkedin, Download, Moon, Sun, Menu, X
 } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { Flip } from "gsap/Flip";
 import IntroSequence from "./IntroSequence.jsx";
 import AsciiPortrait from "./AsciiPortrait.jsx";
 import Mascot from "./Mascot.jsx";
-import ProjectConstellation from "./ProjectConstellation.jsx";
-import CredentialCarousel from "./CredentialCarousel.jsx";
+import ProjectCaseStudy from "./ProjectCaseStudy.jsx";
 import ContactSection from "./ContactSection.jsx";
 import FooterSection from "./FooterSection.jsx";
 import { gsapDuration, gsapEase } from "./motion/tokens.js";
 import {
   IDENTITY, SOCIAL_LINKS, PROJECTS, SKILLS, CREDENTIALS,
-  NAV_ITEMS, JOURNEY, CURRENT_FOCUS
+  NAV_ITEMS
 } from "./portfolioData.js";
 
 // ── Utility Components ───────────────────────────────────────────
@@ -29,12 +26,6 @@ function SectionLabel({ children }) {
       {children}
     </p>
   );
-}
-
-function SkillIcon({ name, size = 20 }) {
-  const icons = { code: Code, brain: Brain, globe: Globe, database: Database, wrench: Wrench, sparkles: Sparkles, eye: Eye, search: Search, layers: Layers, server: Server };
-  const Icon = icons[name] || Code;
-  return <Icon size={size} />;
 }
 
 // ── Navigation ───────────────────────────────────────────────────
@@ -178,242 +169,74 @@ function HeroSection() {
 function AboutSection() {
   return (
     <section className="about-section wrap" id="about">
-      <SectionLabel>ABOUT ME</SectionLabel>
-      <div className="about-grid">
+      <SectionLabel>ABOUT</SectionLabel>
+      <div className="about-editorial"><h2 data-reveal>Useful software starts with a clear problem.</h2>
         <div className="about-copy">
-          <h2 className="skiper-scroll-text">Beyond the <span>Code.</span></h2>
-          <p data-reveal>
-            My journey into Computer Science began with a fascination for how software can solve real problems.
-            Specializing in AI & Machine Learning at ITM Gwalior, I&apos;ve channeled that curiosity into building
-            practical applications — from NLP chatbots that handle college enquiries to computer vision systems
-            that work with consumer hardware.
-          </p>
-          <p data-reveal>
-            I believe the best engineering comes from understanding the problem deeply before writing a single
-            line of code. Whether it&apos;s designing intent classification for multilingual queries or architecting
-            microservice communication between Python and Node.js, I focus on solutions that actually work
-            in the real world.
-          </p>
-          <p data-reveal>
-            Right now, I&apos;m exploring the intersection of large language models and practical software engineering,
-            building the bridge between AI research and products people can use.
-          </p>
-        </div>
-
-        <div className="about-portrait" data-reveal>
-          <div className="portrait-frame">
-            <img src="/portrait.jpg" alt="Portrait of Harshit Jain" loading="lazy" />
-            <div className="portrait-overlay">
-              <span className="portrait-label">HJ / 2026</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="about-info-grid" data-reveal>
-          <div className="info-card">
-            <span className="info-label">EDUCATION</span>
-            <strong>{IDENTITY.education.degree}</strong>
-            <small>{IDENTITY.education.specialization}</small>
-          </div>
-          <div className="info-card">
-            <span className="info-label">UNIVERSITY</span>
-            <strong>{IDENTITY.education.university}</strong>
-            <small>{IDENTITY.education.period}</small>
-          </div>
-          <div className="info-card">
-            <span className="info-label">FOCUS AREAS</span>
-            <strong>AI, ML, NLP, Computer Vision</strong>
-            <small>Applied systems & full-stack</small>
-          </div>
-          <div className="info-card">
-            <span className="info-label">LOCATION</span>
-            <strong>{IDENTITY.location}</strong>
-            <small>{IDENTITY.availability}</small>
-          </div>
+          <p>I&apos;m Harshit, a developer in Gwalior, India. I build practical AI features and full-stack products around them.</p>
+          <p>My recent work spans an NLP enquiry assistant, a restaurant ordering and booking product, and a Flask/OpenCV vision tool.</p>
+          <p>I care about the complete path from a user&apos;s question to a system that answers it reliably — including the interface, integration, and deployment.</p>
+          <p>I&apos;m looking for a full-time engineering role and well-scoped freelance projects.</p>
         </div>
       </div>
     </section>
   );
 }
-
-// ── Skills Section ───────────────────────────────────────────────
 
 function SkillsSection() {
-  const [activeCategory, setActiveCategory] = useState("aiml");
-
-  return (
-    <section className="skills-section wrap" id="skills">
-      <SectionLabel>TECHNICAL SKILLS</SectionLabel>
-      <div className="skills-header">
-        <h2 data-reveal>Tools I <span>Build With.</span></h2>
-        <p data-reveal>Technologies backed by real project experience — no fake percentages, just honest capability.</p>
-      </div>
-
-      <div className="skills-bento" data-reveal>
-        {Object.entries(SKILLS).map(([key, category]) => (
-          <button
-            key={key}
-            className={`skill-card ${activeCategory === key ? "is-active" : ""}`}
-            onClick={() => setActiveCategory(key)}
-            style={{ "--card-accent": category.color }}
-          >
-            <div className="skill-card-header">
-              <SkillIcon name={category.icon} size={22} />
-              <span className="skill-card-title">{category.title}</span>
-            </div>
-            <div className="skill-card-items">
-              {category.items.map((item) => (
-                <span key={item} className="skill-tag">{item}</span>
-              ))}
-            </div>
-            <div className="skill-card-glow" aria-hidden="true" />
-          </button>
-        ))}
-      </div>
-    </section>
-  );
+  return <section className="skills-section wrap" id="stack"><SectionLabel>STACK</SectionLabel>
+    <div className="skills-header"><h2 data-reveal>Tools used in shipped work.</h2><p data-reveal>A grouped working stack, without ratings or proficiency bars.</p></div>
+    <div className="stack-list">{Object.values(SKILLS).map((group) => <div className="stack-row" key={group.title}><h3>{group.title}</h3><p>{group.items.join(" · ")}</p></div>)}</div>
+  </section>;
 }
-
-// ── Projects Section ─────────────────────────────────────────────
 
 function ProjectsSection() {
-  const [filter, setFilter] = useState("all");
-  const filtered = filter === "all" ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
-
-  return (
-    <section className="projects-section wrap" id="projects">
-      <SectionLabel>FEATURED PROJECTS</SectionLabel>
-      <div className="projects-header">
-        <h2 data-reveal>Built to Work <span>in the Real World.</span></h2>
-        <p data-reveal>Every project solves a real problem. Select one to explore its architecture, engineering decisions, and implementation details.</p>
-      </div>
-
-      <div className="project-filters" data-reveal>
-        <button className={filter === "all" ? "is-active" : ""} onClick={() => setFilter("all")}>All Projects</button>
-        <button className={filter === "ai" ? "is-active" : ""} onClick={() => setFilter("ai")}>AI & ML</button>
-        <button className={filter === "fullstack" ? "is-active" : ""} onClick={() => setFilter("fullstack")}>Full-Stack</button>
-      </div>
-
-      <div data-reveal>
-        <ProjectConstellation projects={filtered} />
-      </div>
-    </section>
-  );
-}
-
-// ── Journey Section ──────────────────────────────────────────────
-
-function JourneySection() {
-  const typeColors = {
-    education: "var(--accent)",
-    internship: "var(--accent)",
-    project: "var(--accent)",
-    certification: "var(--accent)",
-    badge: "var(--text-primary)",
+  const [selectedProject, setSelectedProject] = useState(null);
+  const closeCaseStudy = React.useCallback(() => {
+    if (!selectedProject) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const state = reduced ? null : Flip.getState('[data-flip-id="project-' + selectedProject.id + '"]');
+    setSelectedProject(null);
+    if (state) requestAnimationFrame(() => Flip.from(state, { duration: gsapDuration.sharedLayout, ease: gsapEase.editorial, absolute: true }));
+  }, [selectedProject]);
+  const openProject = (project) => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const state = reduced ? null : Flip.getState('[data-project-id="' + project.id + '"]');
+    setSelectedProject(project);
+    if (state) requestAnimationFrame(() => Flip.from(state, { duration: gsapDuration.sharedLayout, ease: gsapEase.editorial, absolute: true }));
   };
-
-  return (
-    <section className="journey-section wrap" id="journey">
-      <SectionLabel>MY JOURNEY</SectionLabel>
-      <div className="journey-header">
-        <h2 data-reveal>Learning by <span>Building.</span></h2>
-        <p data-reveal>A timeline of education, projects, internships, and certifications that shaped my engineering journey.</p>
-      </div>
-
-      <div className="timeline" data-reveal>
-        <div className="timeline-line" aria-hidden="true" />
-        {JOURNEY.slice().reverse().map((item, index) => (
-          <div className="timeline-item" key={`${item.title}-${index}`} data-reveal>
-            <div className="timeline-marker" style={{ "--marker-color": typeColors[item.type] || "var(--accent)" }}>
-              <span className="timeline-dot" />
-            </div>
-            <div className="timeline-content">
-              <div className="timeline-meta">
-                <span className="timeline-year">{item.year}</span>
-                <span className="timeline-type" style={{ color: typeColors[item.type] }}>{item.type.toUpperCase()}</span>
-              </div>
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
+  return <section className="projects-section wrap" id="projects"><SectionLabel>SELECTED WORK / 04</SectionLabel>
+    <div className="projects-header"><h2 data-reveal>Four projects. Four problems worth solving.</h2><p data-reveal>Open a case study for the problem, implementation, stack, and current outcome.</p></div>
+    {!selectedProject && <div className="project-list" data-reveal>{PROJECTS.map((project) => <button className="project-row" type="button" key={project.id} data-project-id={project.id} data-flip-id={'project-' + project.id} onClick={() => openProject(project)}>
+      <span className="project-row-number">{project.number}</span><span className="project-row-main"><strong>{project.name}</strong><small>{project.subtitle}</small></span><span className="project-row-type">{project.category}</span><ArrowUpRight size={18} aria-hidden="true" />
+    </button>)}</div>}
+    {selectedProject && <ProjectCaseStudy project={selectedProject} onClose={closeCaseStudy} />}
+  </section>;
 }
 
-// ── Credentials Section ──────────────────────────────────────────
+function ServicesSection() {
+  const offers = [
+    { title: "Business AI chatbot", detail: "A conversational assistant for FAQs, enquiries, or a defined customer workflow." },
+    { title: "RAG over your documents", detail: "Search and grounded answers across a set of internal or customer-facing documents." },
+    { title: "Full-stack web product", detail: "A focused web app with the interface, APIs, data model, and deployment path connected." },
+    { title: "Computer-vision utility", detail: "A browser-facing detection or recognition workflow built around an agreed image or video task." },
+  ];
+  const steps = ["Scope the user problem", "Map the data and system", "Build in reviewable slices", "Test, deploy, and hand over"];
+  return <section className="services-section wrap" id="services"><SectionLabel>FREELANCE / SERVICES</SectionLabel>
+    <div className="services-heading"><h2 data-reveal>Small, clear engagements.</h2><p data-reveal>Every build starts with a short scope and a written estimate. Timeline: TODO — confirm a typical delivery window.</p></div>
+    <div className="service-list">{offers.map((offer, index) => <article className="service-row" key={offer.title}><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{offer.title}</h3><p>{offer.detail}</p></div></article>)}</div>
+    <div className="process-strip" aria-label="Four-step delivery process">{steps.map((step, index) => <div className="process-step" key={step}><span>{String(index + 1).padStart(2, "0")}</span><strong>{step}</strong></div>)}</div>
+    <a className="btn-primary" href="#contact">Start a project <ArrowUpRight size={16} /></a>
+  </section>;
+}
 
 function CredentialsSection() {
-  const credentials = [...CREDENTIALS.certifications, ...CREDENTIALS.internships, ...CREDENTIALS.badges];
-  const [credFilter, setCredFilter] = useState("all");
-
-  const filtered = credFilter === "all"
-    ? credentials
-    : credentials.filter((c) => c.type.includes(credFilter));
-
-  const getProfileUrl = (item) => {
-    const issuer = item.issuer.toLowerCase();
-    if (issuer.includes("google")) return SOCIAL_LINKS.googleSkills;
-    if (issuer.includes("salesforce")) return SOCIAL_LINKS.salesforce;
-    if (issuer.includes("oracle") || issuer.includes("uipath")) return SOCIAL_LINKS.credly;
-    return SOCIAL_LINKS.linkedin;
-  };
-
-  return (
-    <section className="credentials-section wrap" id="credentials">
-      <SectionLabel>CERTIFICATIONS & ACHIEVEMENTS</SectionLabel>
-      <div className="credentials-header">
-        <h2 data-reveal>Progress, with <span>Receipts.</span></h2>
-        <p data-reveal>Credentials rotate gently on their own — drag, click, or pause to take a closer look.</p>
-      </div>
-
-      <div className="credential-profile-links" data-reveal>
-        {CREDENTIALS.profiles.map((profile) => (
-          <a key={profile.platform} href={profile.url} target="_blank" rel="noreferrer">
-            {profile.platform} <ArrowUpRight size={13} />
-          </a>
-        ))}
-      </div>
-
-      <div className="credential-filters" data-reveal>
-        <button className={credFilter === "all" ? "is-active" : ""} onClick={() => setCredFilter("all")}>All</button>
-        <button className={credFilter === "certification" ? "is-active" : ""} onClick={() => setCredFilter("certification")}>Certifications</button>
-        <button className={credFilter === "internship" ? "is-active" : ""} onClick={() => setCredFilter("internship")}>Internships</button>
-        <button className={credFilter === "badge" ? "is-active" : ""} onClick={() => setCredFilter("badge")}>Badges</button>
-      </div>
-
-      <div data-reveal>
-        <CredentialCarousel items={filtered} getProfileUrl={getProfileUrl} />
-      </div>
-    </section>
-  );
+  const credentials = [...CREDENTIALS.certifications.filter((item) => !/internship|campus recruitment/i.test(item.title)), ...CREDENTIALS.badges].slice(0, 5);
+  return <section className="credentials-section wrap" id="credentials"><SectionLabel>CREDENTIALS</SectionLabel>
+    <div className="credentials-header"><h2 data-reveal>Selected credentials.</h2><p data-reveal>Short list; issuer names and dates follow the supplied records.</p></div>
+    <ul className="credential-list">{credentials.map((item) => <li key={item.title}><strong>{item.title}</strong><span>{item.issuer}</span><time>{item.date}</time></li>)}</ul>
+    <div className="credential-profile-links">{CREDENTIALS.profiles.map((profile) => <a key={profile.platform} href={profile.url} target="_blank" rel="noreferrer">Full set: {profile.platform} <ArrowUpRight size={13} /></a>)}</div>
+  </section>;
 }
-
-// ── Current Focus Section ────────────────────────────────────────
-
-function CurrentFocusSection() {
-  return (
-    <section className="focus-section wrap" id="focus">
-      <SectionLabel>WHAT I&apos;M EXPLORING</SectionLabel>
-      <div className="focus-header">
-        <h2 data-reveal>Current <span>Focus.</span></h2>
-      </div>
-
-      <div className="focus-grid" data-reveal>
-        {CURRENT_FOCUS.map((item) => (
-          <div className="focus-card" key={item.title}>
-            <SkillIcon name={item.icon} size={24} />
-            <h3>{item.title}</h3>
-            <p>{item.description}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-// ── Main App ─────────────────────────────────────────────────────
 
 export default function App() {
   const mainRef = useRef(null);
@@ -431,7 +254,7 @@ export default function App() {
 
   // Section tracking + scroll progress
   useEffect(() => {
-    const sectionIds = ["top", "about", "skills", "projects", "journey", "credentials", "contact"];
+    const sectionIds = ["top", "projects", "services", "stack", "about", "credentials", "contact"];
     const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
 
     const observer = new IntersectionObserver((entries) => {
@@ -466,7 +289,7 @@ export default function App() {
     const root = mainRef.current;
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    gsap.registerPlugin(ScrollTrigger);
+    gsap.registerPlugin(ScrollTrigger, Flip);
     let refreshFrame = 0;
 
     const context = gsap.context(() => {
@@ -516,12 +339,11 @@ export default function App() {
 
       <Navigation activeSection={activeSection} scrolled={scrolled} />
       <HeroSection />
-      <AboutSection />
-      <SkillsSection />
       <ProjectsSection />
-      <JourneySection />
+      <ServicesSection />
+      <SkillsSection />
+      <AboutSection />
       <CredentialsSection />
-      <CurrentFocusSection />
       <ContactSection />
       <Mascot />
       <FooterSection />
