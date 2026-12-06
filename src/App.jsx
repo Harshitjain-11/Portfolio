@@ -1,13 +1,14 @@
-import React, { useEffect, useLayoutEffect, useRef, useState, lazy, Suspense } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
-  ArrowDown, ArrowUpRight, Github, Linkedin, Mail,
-  Download, Moon, Sun, Menu, X, ChevronRight,
+  ArrowDown, ArrowUpRight, Github, Linkedin,
+  Download, Moon, Sun, Menu, X,
   Code, Brain, Globe, Database, Wrench, Sparkles, Eye, Search,
   Layers, Server
 } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import IntroSequence from "./IntroSequence.jsx";
+import AsciiPortrait from "./AsciiPortrait.jsx";
 import ProjectConstellation from "./ProjectConstellation.jsx";
 import CredentialCarousel from "./CredentialCarousel.jsx";
 import ContactSection from "./ContactSection.jsx";
@@ -17,9 +18,6 @@ import {
   IDENTITY, SOCIAL_LINKS, PROJECTS, SKILLS, CREDENTIALS,
   NAV_ITEMS, JOURNEY, CURRENT_FOCUS
 } from "./portfolioData.js";
-
-// Lazy load heavy 3D component
-const NeuralNetwork3D = lazy(() => import("./NeuralNetwork3D.jsx"));
 
 // ── Utility Components ───────────────────────────────────────────
 
@@ -128,7 +126,7 @@ function Navigation({ activeSection, scrolled }) {
 
 // ── Hero Section ─────────────────────────────────────────────────
 
-function HeroSection({ introDone }) {
+function HeroSection() {
   return (
     <section className="hero wrap" id="top">
       <div className="hero-content">
@@ -140,46 +138,30 @@ function HeroSection({ introDone }) {
             </span>
           </div>
 
-          <h1 data-reveal>
-            Building <span className="accent-word">Intelligent</span>
-            <br />Solutions for a
-            <br />Smarter Future.
-          </h1>
+          <h1 data-reveal>AI chatbots, RAG &amp; full-stack products <span className="hero-h1-tail">built to ship.</span></h1>
 
           <p className="hero-description" data-reveal>
             {IDENTITY.heroDescription}
           </p>
 
           <div className="hero-ctas" data-reveal>
-            <a className="btn-primary" href="#projects">
-              Explore My Work <ChevronRight size={16} />
+            <a className="btn-primary hire-cta" href="#contact">
+              Hire me <ArrowUpRight size={16} />
             </a>
             <a className="btn-secondary" href={IDENTITY.resumeUrl} download>
-              <Download size={16} /> Download Resume
-            </a>
-            <a className="btn-ghost" href="#contact">
-              Let&apos;s Connect <ArrowUpRight size={16} />
+              <Download size={16} /> Resume
             </a>
           </div>
 
+          <p className="hero-proof" data-reveal>Shipped CampusAssist on Railway; built DINEaus ordering, booking and AI chat.</p>
           <div className="hero-social" data-reveal>
+            <span className="hero-open-status">Open to full-time roles &amp; freelance</span>
             <a href={SOCIAL_LINKS.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={18} /></a>
             <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin size={18} /></a>
-            <a href={`mailto:${SOCIAL_LINKS.email}`} aria-label="Email"><Mail size={18} /></a>
-          </div>
-
-          <div className="hero-credibility" data-reveal>
-            <span><Brain size={14} /> AI & Machine Learning</span>
-            <span><Globe size={14} /> Full-Stack Development</span>
-            <span><Code size={14} /> Software Engineering</span>
           </div>
         </div>
 
-        <div className="hero-visual">
-          <Suspense fallback={<div className="neural-fallback" />}>
-            <NeuralNetwork3D active={introDone} className="neural-canvas" />
-          </Suspense>
-        </div>
+        <div className="hero-visual"><AsciiPortrait /></div>
       </div>
 
       <a className="scroll-indicator" href="#about" data-reveal>
@@ -487,6 +469,11 @@ export default function App() {
     let refreshFrame = 0;
 
     const context = gsap.context(() => {
+      gsap.to(".ascii-portrait", {
+        "--photo-reveal": 1,
+        ease: "none",
+        scrollTrigger: { trigger: ".hero", start: "center top", end: "bottom top", scrub: true },
+      });
       // Animate section headings
       const sectionTitles = gsap.utils.toArray("section:not(.hero) h2[data-reveal]");
       const titleSet = new Set(sectionTitles);
@@ -527,7 +514,7 @@ export default function App() {
       {introActive && <IntroSequence onComplete={finishIntro} />}
 
       <Navigation activeSection={activeSection} scrolled={scrolled} />
-      <HeroSection introDone={!introActive} />
+      <HeroSection />
       <AboutSection />
       <SkillsSection />
       <ProjectsSection />

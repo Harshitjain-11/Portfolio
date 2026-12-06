@@ -8,21 +8,21 @@ export const IDENTITY = {
   monogram: "HJ",
   role: "AI/ML Engineer · Software Developer · Full-Stack Developer",
   shortRole: "AI/ML Engineer & Developer",
-  tagline: "Engineering Intelligent Experiences.",
-  supportingHeadline: "I build intelligent applications and scalable digital experiences by combining Artificial Intelligence, Machine Learning, and modern software engineering.",
+  tagline: "AI products, carefully engineered.",
+  supportingHeadline: "I build AI chatbots, RAG systems, and full-stack products for people and teams.",
   shortIntro: "I'm a Computer Science engineering student specializing in AI & ML, passionate about building practical technology solutions, intelligent systems, and meaningful digital products.",
-  heroHeadline: "Building Intelligent\nSolutions for a\nSmarter Future.",
-  heroDescription: "AI/ML enthusiast and software developer focused on building intelligent applications, scalable systems, and meaningful technology experiences.",
+  heroHeadline: "AI chatbots, RAG & full-stack products built to ship.",
+  heroDescription: "I build practical AI features and the full-stack products around them — from conversational systems to working web apps.",
   email: "harshitjainp887@gmail.com",
   location: "Gwalior, India",
-  availability: "Available for Internships & Opportunities",
+  availability: "Open to full-time roles & freelance",
   education: {
     degree: "B.Tech Computer Science & Engineering",
     specialization: "Artificial Intelligence & Machine Learning",
     university: "Institute of Technology & Management, Gwalior",
     period: "2023–2027",
   },
-  resumeUrl: "#", // Replace with actual resume PDF URL
+  resumeUrl: "/resume.pdf", // TODO: add the current resume PDF at this path.
 };
 
 export const SOCIAL_LINKS = {

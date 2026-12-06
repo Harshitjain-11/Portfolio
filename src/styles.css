@@ -337,6 +337,66 @@ img { max-width: 100%; display: block; }
   border-radius: var(--radius-lg);
 }
 
+.hero h1 { max-width: 850px; font-size: clamp(2.8rem, 5.8vw, 6rem); line-height: 0.98; }
+.hero-h1-tail { display: block; color: var(--text-secondary); }
+.hero-proof { margin: 0 0 1.4rem; max-width: 34rem; color: var(--text-secondary); font-size: var(--type-base); }
+.hero-social { align-items: center; }
+.hero-open-status { margin-right: auto; color: var(--text-muted); font-size: var(--type-sm); }
+.hero .hero-ctas { margin-bottom: 1.5rem; }
+.hero .hero-social { margin-bottom: 0; }
+.hero .btn-primary { background: var(--accent); box-shadow: none; }
+.hero .btn-primary:hover { background: var(--accent); box-shadow: none; }
+.ascii-portrait {
+  --photo-reveal: 0;
+  position: relative;
+  width: min(100%, 34rem);
+  aspect-ratio: 0.83;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-secondary);
+  isolation: isolate;
+}
+.ascii-portrait-photo, .ascii-portrait-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 36%;
+}
+.ascii-portrait-photo {
+  opacity: max(var(--photo-reveal), var(--manual-photo, 0));
+  transition: opacity 240ms ease;
+}
+.ascii-portrait-canvas {
+  opacity: calc((1 - var(--photo-reveal)) * (1 - var(--manual-photo, 0)));
+  transition: opacity 240ms ease;
+}
+.portrait-meta, .portrait-switch {
+  position: absolute;
+  z-index: 2;
+  bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.55rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  background: var(--bg-primary);
+  font: 500 var(--type-xs)/1.2 var(--font-mono);
+}
+.portrait-meta { left: 0.75rem; flex-direction: column; align-items: flex-start; }
+.portrait-switch { right: 0.75rem; padding: 0.25rem; }
+.portrait-switch button { border: 0; padding: 0.45rem 0.5rem; color: var(--text-muted); background: transparent; font: inherit; cursor: pointer; }
+.portrait-switch button[aria-pressed="true"] { color: var(--accent); }
+.portrait-placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-secondary); text-align: center; }
+@media (prefers-reduced-motion: reduce) {
+  .ascii-portrait-canvas { display: none; }
+  .ascii-portrait-photo { opacity: 1; }
+}
+
 .scroll-indicator {
   display: flex;
   align-items: center;
