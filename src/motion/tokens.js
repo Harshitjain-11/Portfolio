@@ -9,4 +9,7 @@ export const gsapDuration = Object.freeze({
   heroReveal: 0.82,
   sectionReveal: 0.95,
   themeReveal: 0.52,
+  mascotBreath: 2.8,
+  mascotAntenna: 1.6,
+  mascotReaction: 0.32,
 });

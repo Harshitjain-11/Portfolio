@@ -9,6 +9,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import IntroSequence from "./IntroSequence.jsx";
 import AsciiPortrait from "./AsciiPortrait.jsx";
+import Mascot from "./Mascot.jsx";
 import ProjectConstellation from "./ProjectConstellation.jsx";
 import CredentialCarousel from "./CredentialCarousel.jsx";
 import ContactSection from "./ContactSection.jsx";
@@ -522,6 +523,7 @@ export default function App() {
       <CredentialsSection />
       <CurrentFocusSection />
       <ContactSection />
+      <Mascot />
       <FooterSection />
     </main>
   );

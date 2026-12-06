@@ -2178,3 +2178,36 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
 @media (max-width: 768px) {
   .editorial-grid, .about-grid { grid-template-columns: 1fr; }
 }
+
+.bit-mascot {
+  position: fixed;
+  z-index: 50;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  width: clamp(96px, 8vw, 116px);
+  aspect-ratio: 240 / 230;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.bit-mascot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bit-shadow { fill: var(--text-primary); opacity: 0.12; }
+.bit-antenna-stem { stroke: var(--text-primary); stroke-width: 7; stroke-linecap: round; }
+.bit-antenna-tip { fill: var(--text-primary); }
+.bit-shell { fill: var(--accent); }
+.bit-shell-shade { fill: color-mix(in srgb, var(--accent) 78%, var(--text-primary)); }
+.bit-highlight { fill: color-mix(in srgb, var(--accent) 62%, white); }
+.bit-eye { fill: var(--bg-primary); }
+.bit-eye-line { fill: none; stroke: var(--bg-primary); stroke-width: 7; stroke-linecap: round; }
+.bit-eye-highlight { fill: var(--surface); }
+.bit-body.is-curious { transform-box: fill-box; transform-origin: center bottom; transform: rotate(-5deg); }
+.bit-sleep-z { fill: var(--text-primary); font: 700 22px var(--font-display); animation: bit-z 1.4s ease-in-out infinite; }
+.bit-mascot--laughing .bit-body { animation: bit-laugh 0.34s ease-in-out 3 alternate; }
+.bit-mascot:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@keyframes bit-z { 0%, 100% { opacity: 0.35; transform: translate(0, 3px); } 50% { opacity: 1; transform: translate(3px, -5px); } }
+@keyframes bit-laugh { to { transform: translateY(-5px) rotate(-3deg); } }
+@media (max-width: 480px) { .bit-mascot { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .bit-mascot--laughing .bit-body, .bit-sleep-z { animation: none; }
+}

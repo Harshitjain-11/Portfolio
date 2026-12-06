@@ -95,6 +95,7 @@ export default function ContactSection() {
     const validationErrors = validate();
     if (Object.keys(validationErrors).length) {
       setErrors(validationErrors);
+      window.dispatchEvent(new CustomEvent("bit:mood", { detail: { mood: "confused" } }));
       return;
     }
     setErrors({});
@@ -103,6 +104,7 @@ export default function ContactSection() {
     // Simulate a short delay then show the "not configured" message
     setTimeout(() => {
       setStatus("error");
+      window.dispatchEvent(new CustomEvent("bit:mood", { detail: { mood: "confused" } }));
     }, 1200);
   }
 
