@@ -66,19 +66,17 @@ export const PROJECTS = [
 ];
 
 export const CREDENTIALS = {
-  certifications: [
-    { title: "Oracle Certified AI Foundations Associate", issuer: "Oracle University", date: "Dec 2025" },
-    { title: "Workflow Analyzer in Studio (v2024.10)", issuer: "UiPath", date: "Feb 2026" },
+  items: [
+    { issuer: "Kaggle x Google", title: "5-Day AI Agents: Intensive Vibe Coding Course", date: "Jul 2026", certificate: null, certificatePath: "TODO: /certs/kaggle-google-ai-agents.pdf" },
+    { issuer: "Salesforce", title: "Agentblazer Champion", date: "TODO — month-year", certificate: null, certificatePath: "TODO: /certs/salesforce-agentblazer-champion.pdf" },
+    { issuer: "Google Cloud / EduSkills", title: "AI-ML Virtual Internship", date: "TODO — month-year", label: "Virtual Internship", certificate: null, certificatePath: "TODO: /certs/google-cloud-ai-ml-internship.pdf" },
+    { issuer: "UiPath", title: "Studio / Workflow Analyzer", date: "TODO — month-year", label: "Completed", certificate: null, certificatePath: "TODO: /certs/uipath-workflow-analyzer.pdf" },
   ],
-  badges: [
-    { title: "Salesforce Agentblazer Champion 2026", issuer: "Salesforce", date: "2026" },
-    { title: "Student Automation Developer Associate", issuer: "UiPath Academic Alliance", date: "2026" },
+  hackathons: [
+    { name: "Adobe University Hackathon", date: "Aug 2026", participation: "Participant" },
+    { name: "HackWithInfy 2026", date: "TODO — month", participation: "Participant" },
   ],
-  profiles: [
-    { platform: "Credly", url: "https://www.credly.com/users/harshit-jain.e4f4d44f" },
-    { platform: "Google Skills", url: "https://www.skills.google/public_profiles/c3f52d19-cd90-4b88-afe7-a5c51c832c07" },
-    { platform: "Salesforce Trailblazer", url: "https://www.salesforce.com/trailblazer/axfmwjrwqq65w32p4s" },
-  ],
+  fullListUrl: null,
 };
 
 // ── Skills (evidence-based, categorized per spec) ────────────────

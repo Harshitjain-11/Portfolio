@@ -254,11 +254,35 @@ function ServicesSection() {
 }
 
 function CredentialsSection() {
-  const credentials = [...CREDENTIALS.certifications.filter((item) => !/internship|campus recruitment/i.test(item.title)), ...CREDENTIALS.badges].slice(0, 5);
+  const [certificate, setCertificate] = useState(null);
+  const closeLightbox = () => setCertificate(null);
+  useEffect(() => {
+    if (!certificate) return undefined;
+    const onKeyDown = (event) => { if (event.key === "Escape") closeLightbox(); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [certificate]);
+
   return <section className="credentials-section wrap" id="credentials"><SectionLabel>CREDENTIALS</SectionLabel>
-    <div className="credentials-header"><h2 data-reveal data-scramble>Selected credentials.</h2><p data-reveal>Short list; issuer names and dates follow the supplied records.</p></div>
-    <ul className="credential-list">{credentials.map((item) => <li key={item.title}><strong>{item.title}</strong><span>{item.issuer}</span><time>{item.date}</time></li>)}</ul>
-    <div className="credential-profile-links">{CREDENTIALS.profiles.map((profile) => <a key={profile.platform} href={profile.url} target="_blank" rel="noreferrer">Full set: {profile.platform} <ArrowUpRight size={13} /></a>)}</div>
+    <div className="credentials-header"><h2 data-reveal data-scramble>Credentials &amp; participation.</h2></div>
+    <ul className="credential-list">{CREDENTIALS.items.map((item) => <li key={item.title}>
+      <span className="credential-issuer">{item.issuer}</span>
+      <strong>{item.title}{item.label && <small className="credential-kind">{item.label}</small>}</strong>
+      <time>{item.date}</time>
+      <span className="credential-file">{item.certificate
+        ? <button type="button" onClick={() => setCertificate(item)}>View certificate</button>
+        : item.certificatePath}</span>
+    </li>)}</ul>
+    <div className="hackathon-line"><strong>Hackathons</strong><span>{CREDENTIALS.hackathons.map((item) => `${item.name} (${item.date}, ${item.participation.toLowerCase()})`).join(" · ")}</span></div>
+    <a className="credentials-link" href={CREDENTIALS.fullListUrl || "#credentials"} onClick={CREDENTIALS.fullListUrl ? undefined : (event) => event.preventDefault()} aria-disabled={!CREDENTIALS.fullListUrl}>Full list on LinkedIn <span>{CREDENTIALS.fullListUrl || "TODO — LinkedIn URL"}</span> <ArrowUpRight size={13} /></a>
+    {certificate && <div className="certificate-lightbox" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeLightbox(); }}>
+      <section className="certificate-lightbox-panel" role="dialog" aria-modal="true" aria-label={`${certificate.title} certificate`}>
+        <button type="button" className="certificate-lightbox-close" onClick={closeLightbox} aria-label="Close certificate">Close <X size={16} /></button>
+        {certificate.certificate?.toLowerCase().endsWith(".pdf")
+          ? <iframe title={`${certificate.title} certificate`} src={certificate.certificate} />
+          : <img src={certificate.certificate} alt={`${certificate.title} certificate`} />}
+      </section>
+    </div>}
   </section>;
 }
 
