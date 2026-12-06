@@ -61,22 +61,22 @@ export const PROJECTS = [
     problem: "A browser-facing recognition workflow needs to handle live camera frames and enrolled identities.",
     built: "A Flask app using OpenCV for face detection and LBPH recognition, with enrollment and live webcam video.",
     stack: ["Python", "Flask", "OpenCV", "Haar Cascades", "LBPH", "NumPy"],
-    outcome: "TODO — add a verified outcome or metric.", live: "TODO", repo: "TODO",
+    outcome: "TODO — add a verified outcome or metric.", live: "TODO", repo: "https://github.com/Harshitjain-11/FaceVault-Face-Recognition-System",
   },
 ];
 
 export const CREDENTIALS = {
   items: [
-    { issuer: "Kaggle x Google", title: "5-Day AI Agents: Intensive Vibe Coding Course", date: "Jul 2026", certificate: null, certificatePath: "TODO: /certs/kaggle-google-ai-agents.pdf" },
-    { issuer: "Salesforce", title: "Agentblazer Champion", date: "TODO — month-year", certificate: null, certificatePath: "TODO: /certs/salesforce-agentblazer-champion.pdf" },
-    { issuer: "Google Cloud / EduSkills", title: "AI-ML Virtual Internship", date: "TODO — month-year", label: "Virtual Internship", certificate: null, certificatePath: "TODO: /certs/google-cloud-ai-ml-internship.pdf" },
-    { issuer: "UiPath", title: "Studio / Workflow Analyzer", date: "TODO — month-year", label: "Completed", certificate: null, certificatePath: "TODO: /certs/uipath-workflow-analyzer.pdf" },
+    { issuer: "Kaggle x Google", title: "5-Day AI Agents: Intensive Vibe Coding Course", date: "Jul 2026", certificate: null, certificatePath: "TODO: /certs/kaggle-google-5-day-ai-agents.pdf" },
+    { issuer: "Salesforce", title: "Agentblazer Champion", date: "2026 (month TODO)", certificate: "/certs/salesforce-agentblazer-champion.png", certificatePath: null },
+    { issuer: "Google for Developers / EduSkills", title: "AI-ML Virtual Internship", date: "Apr–Jun 2025", label: "Virtual Internship", certificate: "/certs/google-ai-ml-virtual-internship.png", certificatePath: null },
+    { issuer: "UiPath", title: "Studio / Workflow Analyzer", date: "Feb 2026", label: "Completed", certificate: "/certs/uipath-studio-workflow-analyzer.png", certificatePath: null },
   ],
   hackathons: [
-    { name: "Adobe University Hackathon", date: "Aug 2026", participation: "Participant" },
+    { name: "Adobe University Hackathon", date: "Aug 2026", participation: "Participant", certificatePath: "TODO: /certs/adobe-university-hackathon-2026.pdf" },
     { name: "HackWithInfy 2026", date: "TODO — month", participation: "Participant" },
   ],
-  fullListUrl: null,
+  fullListUrl: "https://www.linkedin.com/in/harshit-jain-7561a1347/",
 };
 
 // ── Skills (evidence-based, categorized per spec) ────────────────
