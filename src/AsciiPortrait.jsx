@@ -129,7 +129,7 @@ export default function AsciiPortrait() {
 
   return (
     <figure className="ascii-portrait" style={{ "--manual-photo": mode === "photo" ? 1 : 0 }} ref={frameRef} onPointerMove={movePointer} onPointerLeave={leavePointer}>
-      <img className="ascii-portrait-photo" src={PORTRAIT_SRC} alt="Harshit Jain, AI and full-stack developer" loading="eager" fetchPriority="high" decoding="async" onLoad={(event) => { imageRef.current = event.currentTarget; setPhotoReady(true); }} onError={() => setPhotoFailed(true)} />
+      <img className="ascii-portrait-photo" src={PORTRAIT_SRC} alt="Harshit Jain, AI and full-stack developer" loading="eager" decoding="async" onLoad={(event) => { imageRef.current = event.currentTarget; setPhotoReady(true); }} onError={() => setPhotoFailed(true)} />
       {photoFailed && <div className="portrait-placeholder">Portrait placeholder — replace PORTRAIT_SRC</div>}
       <canvas ref={canvasRef} className="ascii-portrait-canvas" aria-hidden="true" />
       <figcaption className="portrait-meta"><span>HJ-01 / GWALIOR</span><span>ASCII FIELD</span></figcaption>

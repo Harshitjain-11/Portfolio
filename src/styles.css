@@ -1363,6 +1363,12 @@ section h2 span {
   .skills-header, .projects-header, .journey-header, .credentials-header { flex-direction: column; align-items: flex-start; gap: 16px; }
 }
 
+@media (min-width: 769px) and (max-width: 1024px) {
+  .main-nav { position: static; left: auto; transform: none; flex: 1; justify-content: center; gap: 4px; }
+  .main-nav a { padding-inline: 5px; font-size: 12px; }
+  .availability-badge { display: none; }
+}
+
 /* Mobile */
 @media (max-width: 768px) {
   .wrap { width: calc(100% - 32px); }

@@ -339,6 +339,7 @@ export default function App() {
 
     gsap.registerPlugin(ScrollTrigger, Flip);
     let refreshFrame = 0;
+    let cleanupMagnet = () => {};
 
     const context = gsap.context(() => {
       gsap.to(".ascii-portrait", {
@@ -407,11 +408,14 @@ export default function App() {
         const resetMagnet = () => gsap.to(hireCta, { x: 0, y: 0, duration: gsapDuration.magneticReturn, ease: gsapEase.editorial, overwrite: true });
         hireCta.addEventListener("pointermove", moveMagnet);
         hireCta.addEventListener("pointerleave", resetMagnet);
-        context.add(() => { hireCta.removeEventListener("pointermove", moveMagnet); hireCta.removeEventListener("pointerleave", resetMagnet); });
+        cleanupMagnet = () => {
+          hireCta.removeEventListener("pointermove", moveMagnet);
+          hireCta.removeEventListener("pointerleave", resetMagnet);
+        };
       }
     }, root);
 
-    return () => { cancelAnimationFrame(refreshFrame); context.revert(); };
+    return () => { cancelAnimationFrame(refreshFrame); cleanupMagnet(); context.revert(); };
   }, []);
 
   return (
