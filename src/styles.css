@@ -1586,6 +1586,7 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
 .bit-sleep-z { fill: var(--text-primary); font: 700 22px var(--font-display); animation: bit-z 1.4s ease-in-out infinite; }
 .bit-mascot--laughing .bit-body { animation: bit-laugh 0.34s ease-in-out 3 alternate; }
 .bit-mascot:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.bit-mascot.is-hero-visible { visibility: hidden; pointer-events: none; }
 @keyframes bit-z { 0%, 100% { opacity: 0.35; transform: translate(0, 3px); } 50% { opacity: 1; transform: translate(3px, -5px); } }
 @keyframes bit-laugh { to { transform: translateY(-5px) rotate(-3deg); } }
 @media (max-width: 480px) { .bit-mascot { display: none; } }
@@ -1667,6 +1668,73 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
   .hero h1 { font-size: clamp(2.25rem, 11vw, 2.8rem); }
   .hero-social { gap: 0.5rem; }
   .hero-open-status { font-size: var(--type-xs); }
+}
+
+/* Site-wide polish: shared rhythm, readable measure, and predictable controls. */
+section:not(.hero) {
+  padding-block: clamp(3.5rem, 7vw, 6.25rem);
+  scroll-margin-top: 5.5rem;
+}
+section:not(.hero) > .section-label { margin-bottom: clamp(1rem, 2vw, 1.5rem); }
+.about-copy, .contact-heading-block, .services-heading > p, .project-detail-copy { max-width: 72ch; }
+.about-copy p, .services-heading p, .service-row p, .case-study-content p,
+.contact-heading-block > p:last-child, .project-detail-copy p {
+  max-width: 72ch;
+  line-height: 1.65;
+}
+.stack-row, .project-row, .credential-list li, .service-row, .contact-layout,
+.footer-inner, .about-editorial { min-width: 0; }
+.project-row-main, .credential-list li > *, .stack-row > *, .service-row > * { min-width: 0; }
+.project-row-main small, .stack-row p, .credential-list strong { overflow-wrap: anywhere; }
+.credential-list li { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) auto; }
+.btn-primary, .btn-secondary, .btn-ghost, .resume-btn, .theme-toggle,
+.mobile-menu-btn, .form-submit, .project-filters button {
+  min-height: 2.75rem;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+.btn-primary, .btn-secondary, .resume-btn, .theme-toggle, .mobile-menu-btn,
+.form-submit, .project-filters button { border-radius: 2px; }
+.btn-primary:active, .btn-secondary:active, .resume-btn:active,
+.project-filters button:active { transform: translateY(1px); }
+.btn-primary:focus-visible, .btn-secondary:focus-visible, .resume-btn:focus-visible,
+.theme-toggle:focus-visible, .mobile-menu-btn:focus-visible,
+.project-filters button:focus-visible, .portrait-switch button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.btn-primary:hover, .form-submit:hover { filter: brightness(1.06); }
+.btn-secondary:hover, .resume-btn:hover, .project-filters button:hover { border-color: var(--accent); }
+.hero-social a, .contact-aside > a, .footer-links a, .footer-inner nav a { transition: color 160ms ease, border-color 160ms ease; }
+.hero-social a:hover, .contact-aside > a:hover, .footer-links a:hover, .footer-inner nav a:hover { color: var(--accent); }
+.main-nav a.is-active { color: var(--text-primary); }
+.main-nav a.is-active::after { background: var(--accent); }
+.portrait-meta, .portrait-switch { border-color: var(--border); }
+.portrait-switch button { min-height: 2rem; }
+.site-footer { padding-top: 0.5rem; }
+.hero .hero-h1-tail { color: var(--text-secondary); }
+@media (max-width: 768px) {
+  .credential-list li { grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 0.75rem; }
+  .credential-list li > span { grid-column: 1; }
+  .credential-list li > time { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .process-step { padding: 0.85rem; }
+  .case-study-page { max-height: calc(100svh - 1rem); }
+}
+@media (max-width: 600px) {
+  .wrap { width: calc(100% - 2rem); }
+  .hero .hero-ctas { gap: 0.6rem; }
+  .hero .hero-ctas > a { min-width: 0; padding-inline: 0.75rem; }
+  .hero-open-status { flex: 1 1 100%; max-width: none; }
+  .hero-social { flex-wrap: wrap; }
+  .bit-mascot { display: none; }
+}
+@media (max-width: 380px) {
+  .hero h1 { font-size: 2.15rem; }
+  .hero .hero-ctas > a { font-size: var(--type-xs); }
+  .project-row { grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: 0.5rem; }
+  .project-row-main strong { font-size: var(--type-base); }
+  .process-strip { grid-template-columns: 1fr; }
+  .process-step { min-height: 6rem; border-right: 0; border-bottom: 1px solid var(--border); }
+  .process-step:last-child { border-bottom: 0; }
 }
 
 .about-editorial, .services-heading { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(2rem, 8vw, 8rem); align-items: start; }

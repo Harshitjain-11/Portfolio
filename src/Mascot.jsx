@@ -25,7 +25,16 @@ export default function Mascot({ mood = "idle" }) {
   const [currentMood, setCurrentMood] = useState(MOODS.includes(mood) ? mood : "idle");
   const moodRef = useRef(currentMood);
   const [blink, setBlink] = useState(false);
+  const [heroVisible, setHeroVisible] = useState(true);
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  useEffect(() => {
+    const hero = document.getElementById("top");
+    if (!hero) return undefined;
+    const observer = new IntersectionObserver(([entry]) => setHeroVisible(entry.isIntersecting), { threshold: 0.1 });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const body = bodyRef.current;
@@ -116,7 +125,7 @@ export default function Mascot({ mood = "idle" }) {
   };
 
   return (
-    <button ref={rootRef} className={`bit-mascot bit-mascot--${reduced ? "idle" : currentMood}`} type="button" aria-label={`Bit mascot, currently ${reduced ? "idle" : currentMood}. Make Bit laugh`} onClick={handleClick}>
+    <button ref={rootRef} className={`bit-mascot bit-mascot--${reduced ? "idle" : currentMood}${heroVisible ? " is-hero-visible" : ""}`} type="button" aria-label={`Bit mascot, currently ${reduced ? "idle" : currentMood}. Make Bit laugh`} aria-hidden={heroVisible} tabIndex={heroVisible ? -1 : 0} onClick={handleClick}>
       <svg viewBox="0 0 240 230" role="img" aria-hidden="true">
         <ellipse cx="120" cy="214" rx="64" ry="9" className="bit-shadow" />
         <g ref={antennaRef} className="bit-antenna"><line x1="120" y1="30" x2="120" y2="52" className="bit-antenna-stem" /><rect x="110" y="14" width="20" height="20" rx="4" className="bit-antenna-tip" /></g>
