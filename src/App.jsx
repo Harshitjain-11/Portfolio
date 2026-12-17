@@ -123,18 +123,13 @@ function HeroSection() {
     <section className="hero wrap" id="top">
       <div className="hero-content">
         <div className="hero-copy">
-          <div className="hero-status" data-reveal>
-            <span className="status-badge">
-              <span className="status-dot" />
-              {IDENTITY.availability.toUpperCase()}
-            </span>
-          </div>
-
-        <h1 data-reveal>AI chatbots, RAG &amp; full-stack products <span className="hero-h1-tail">built to ship.</span></h1>
+          <h1 data-reveal><span>AI chatbots, RAG &amp;</span><span>full-stack products</span><span className="hero-h1-tail">built to ship.</span></h1>
 
           <p className="hero-description" data-reveal>
             {IDENTITY.heroDescription}
           </p>
+
+          <p className="hero-proof" data-reveal>CampusAssist on Railway. DINEaus: ordering, booking and AI chat.</p>
 
           <div className="hero-ctas" data-reveal>
             <a className="btn-primary hire-cta" href="#contact">
@@ -145,7 +140,6 @@ function HeroSection() {
             </a>
           </div>
 
-          <p className="hero-proof" data-reveal>Shipped CampusAssist on Railway; built DINEaus ordering, booking and AI chat.</p>
           <div className="hero-social" data-reveal>
             <span className="hero-open-status">Open to full-time roles &amp; freelance</span>
             <a href={SOCIAL_LINKS.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={18} /></a>
