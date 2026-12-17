@@ -1593,6 +1593,18 @@ input:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visib
   .bit-mascot--laughing .bit-body, .bit-sleep-z { animation: none; }
 }
 
+/* Portrait rendering frame: a clean four-by-five field at every viewport. */
+.ascii-portrait {
+  width: min(100%, 42rem, 62.4svh);
+  aspect-ratio: 4 / 5;
+  max-height: 78svh;
+  flex: 0 1 auto;
+}
+.ascii-portrait-photo, .ascii-portrait-canvas { object-position: center 34%; }
+.portrait-meta, .portrait-switch { bottom: 0.65rem; }
+.portrait-meta { left: 0.65rem; }
+.portrait-switch { right: 0.65rem; }
+
 .about-editorial, .services-heading { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: clamp(2rem, 8vw, 8rem); align-items: start; }
 .about-editorial h2, .services-heading h2 { max-width: 13ch; margin: 0; font: 600 var(--type-xl)/1.08 var(--font-display); letter-spacing: -0.04em; }
 .about-copy { max-width: 38rem; }
