@@ -10,7 +10,7 @@ function getCrop(image, width, height) {
   const imageRatio = image.naturalWidth / image.naturalHeight;
   if (imageRatio > targetRatio) {
     const cropWidth = image.naturalHeight * targetRatio;
-    return [(image.naturalWidth - cropWidth) / 2, image.naturalHeight * 0.04, cropWidth, image.naturalHeight * 0.96];
+    return [(image.naturalWidth - cropWidth) / 2, 0, cropWidth, image.naturalHeight];
   }
   const cropHeight = image.naturalWidth / targetRatio;
   return [0, Math.max(0, (image.naturalHeight - cropHeight) * 0.18), image.naturalWidth, cropHeight];
