@@ -9,6 +9,7 @@ import IntroSequence from "./IntroSequence.jsx";
 import AsciiPortrait from "./AsciiPortrait.jsx";
 import Mascot from "./Mascot.jsx";
 import ProjectCaseStudy from "./ProjectCaseStudy.jsx";
+import DemoVideo from "./DemoVideo.jsx";
 import ContactSection from "./ContactSection.jsx";
 import FooterSection from "./FooterSection.jsx";
 import { gsapDuration, gsapEase } from "./motion/tokens.js";
@@ -204,6 +205,7 @@ function ProjectsSection() {
     <div className="projects-header"><h2 data-reveal data-scramble>Four projects. Four problems worth solving.</h2><p data-reveal>Open a case study for the problem, implementation, stack, and current outcome.</p></div>
     {!selectedProject && <div className="project-list" data-reveal>{PROJECTS.map((project) => <button className="project-row" type="button" key={project.id} data-project-id={project.id} data-flip-id={'project-' + project.id} onClick={() => openProject(project)}>
       <span className="project-row-number">{project.number}</span><span className="project-row-main"><strong>{project.name}</strong><small>{project.subtitle}</small></span><span className="project-row-type">{project.category}</span><ArrowUpRight size={18} aria-hidden="true" />
+      {project.demo && <DemoVideo project={project} preview />}
     </button>)}</div>}
     {selectedProject && <ProjectCaseStudy project={selectedProject} onClose={closeCaseStudy} />}
   </section>;

@@ -37,6 +37,7 @@ export const PROJECTS = [
     problem: "Restaurant customers move between separate flows for ordering, table reservations, and questions about the menu.",
     built: "A full-stack restaurant ordering and table-booking experience with an AI chatbot for customer questions.",
     stack: ["Node.js", "Express", "MySQL", "Socket.IO", "Flask", "scikit-learn", "spaCy"],
+    demo: { mp4: "/demos/dineaus.mp4", poster: "/demos/dineaus.webp" },
     outcome: "TODO — add a verified outcome or metric.", live: "TODO", repo: "https://github.com/Harshitjain-11/DINEaus",
   },
   {
@@ -45,6 +46,7 @@ export const PROJECTS = [
     problem: "Students need answers to common institutional questions without waiting for a staff response.",
     built: "An NLP college-enquiry chatbot using a hybrid intent-classification pipeline and a structured knowledge base; deployed on Railway.",
     stack: ["Python", "Flask", "NLTK", "scikit-learn", "TF-IDF", "SQLite", "Railway"],
+    demo: { webm: "/demos/campusassist.webm", mp4: "/demos/campusassist.mp4", poster: "/demos/campusassist.webp" },
     outcome: "Deployed on Railway. TODO — add verified usage or quality metrics.", live: "https://college-enquiry-chatbot-production.up.railway.app/", repo: "https://github.com/Harshitjain-11/College-Enquiry-Chatbot",
   },
   {

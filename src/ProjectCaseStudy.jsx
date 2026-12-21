@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import DemoVideo from "./DemoVideo.jsx";
 
 export default function ProjectCaseStudy({ project, onClose }) {
   const titleRef = useRef(null);
@@ -35,12 +36,16 @@ export default function ProjectCaseStudy({ project, onClose }) {
         <p className="section-label"><span className="section-label-dot" />CASE STUDY / {project.number}</p>
         <h2 id="case-study-title" ref={titleRef} tabIndex="-1" className="case-study-title">{project.name}</h2>
         <p className="case-study-subtitle">{project.subtitle}</p>
+        <DemoVideo project={project} className="case-study-demo" />
         <div className="case-study-rule" />
         <div className="case-study-content">
-          <section><h3>Problem</h3><p>{project.problem}</p></section>
-          <section><h3>What I built</h3><p>{project.built}</p></section>
-          <section><h3>Stack</h3><p>{project.stack.join(" · ")}</p></section>
-          <section><h3>Outcome</h3><p>{project.outcome}</p></section>
+          <div className="case-study-demo-sticky"><DemoVideo project={project} className="case-study-demo-body" /></div>
+          <div className="case-study-copy">
+            <section><h3>Problem</h3><p>{project.problem}</p></section>
+            <section><h3>What I built</h3><p>{project.built}</p></section>
+            <section><h3>Stack</h3><p>{project.stack.join(" · ")}</p></section>
+            <section><h3>Outcome</h3><p>{project.outcome}</p></section>
+          </div>
         </div>
         <div className="case-study-links">
           <span>Live: {project.live === "TODO" ? "TODO — add URL" : <a href={project.live} target="_blank" rel="noreferrer">Open project <ArrowUpRight size={14} /></a>}</span>
