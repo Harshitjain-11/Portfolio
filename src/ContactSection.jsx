@@ -23,13 +23,13 @@ export default function ContactSection() {
     setErrors(next);
     if (Object.keys(next).length) {
       setStatus("Please check the highlighted fields.");
-      window.dispatchEvent(new CustomEvent("bit:mood", { detail: { mood: "confused" } }));
+      window.dispatchEvent(new CustomEvent("bit:mood", { detail: { mood: "confused", tip: "Check the highlighted fields." } }));
       return;
     }
     const body = ["Name: " + fields.name, "Email: " + fields.email, "", fields.message].join("\n");
     const href = "mailto:" + IDENTITY.email + "?subject=" + encodeURIComponent(fields.subject) + "&body=" + encodeURIComponent(body);
     setStatus("Your email app will open with the message ready to send.");
-    window.dispatchEvent(new CustomEvent("bit:mood", { detail: { mood: "happy", bounce: true } }));
+    window.dispatchEvent(new CustomEvent("bit:mood", { detail: { mood: "celebrate", bounce: true, tip: "Email draft ready!" } }));
     window.location.href = href;
   };
 

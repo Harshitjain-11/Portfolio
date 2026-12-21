@@ -48,15 +48,7 @@ export const PROJECTS = [
     outcome: "Deployed on Railway. TODO — add verified usage or quality metrics.", live: "https://college-enquiry-chatbot-production.up.railway.app/", repo: "https://github.com/Harshitjain-11/College-Enquiry-Chatbot",
   },
   {
-    id: "nova-ai", number: "03", name: "Nova AI", subtitle: "Real-time conversational AI companion with particle visualization",
-    category: "CONVERSATIONAL AI",
-    problem: "TODO — add the user problem this companion addresses.",
-    built: "A real-time conversational AI companion with a 3D particle visualization.",
-    stack: ["TODO — confirm the project stack"],
-    outcome: "TODO — add a verified outcome or metric.", live: "TODO", repo: "TODO",
-  },
-  {
-    id: "face-vision", number: "04", name: "Face detection & recognition", subtitle: "Flask and OpenCV webcam application",
+    id: "face-vision", number: "03", name: "Face detection & recognition", subtitle: "Flask and OpenCV webcam application",
     category: "COMPUTER VISION",
     problem: "A browser-facing recognition workflow needs to handle live camera frames and enrolled identities.",
     built: "A Flask app using OpenCV for face detection and LBPH recognition, with enrollment and live webcam video.",
