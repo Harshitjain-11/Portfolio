@@ -31,7 +31,7 @@ export default function DemoVideo({ project, preview = false, className = "" }) 
     return () => { window.removeEventListener("portfolio-video-play", onOther); video.pause(); if (activeVideo === video) activeVideo = null; };
   }, [enabled, visible]);
 
-  return <span ref={rootRef} className={`demo-video ${preview ? "demo-video-preview" : ""} ${className}`}>
+  return <span ref={rootRef} data-cursor-label={preview ? "Play" : undefined} className={`demo-video ${preview ? "demo-video-preview" : ""} ${className}`}>
     <video ref={videoRef} muted loop playsInline preload="none" poster={project.demo?.poster} width="1280" height="720" aria-label={`${project.name} product demo`}>
       {project.demo?.webm && <source src={project.demo.webm} type="video/webm" />}
       {project.demo?.mp4 && <source src={project.demo.mp4} type="video/mp4" />}

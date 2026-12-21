@@ -5,6 +5,7 @@ import {
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Flip } from "gsap/Flip";
+import Lenis from "lenis";
 import IntroSequence from "./IntroSequence.jsx";
 import AsciiPortrait from "./AsciiPortrait.jsx";
 import Mascot from "./Mascot.jsx";
@@ -181,7 +182,47 @@ function SkillsSection() {
   return <section className="skills-section wrap" id="stack"><SectionLabel>STACK</SectionLabel>
     <div className="skills-header"><h2 data-reveal data-scramble>Tools used in shipped work.</h2><p data-reveal>A grouped working stack, without ratings or proficiency bars.</p></div>
     <div className="stack-list">{Object.values(SKILLS).map((group) => <div className="stack-row" key={group.title}><h3>{group.title}</h3><p>{group.items.join(" · ")}</p></div>)}</div>
+    <TechMarquee />
   </section>;
+}
+
+function TechMarquee() {
+  const track = useRef(null);
+  useEffect(() => {
+    if (!track.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    let previous = window.scrollY;
+    const update = () => {
+      const next = window.scrollY;
+      const velocity = Math.min(8, Math.abs(next - previous));
+      track.current?.style.setProperty("--marquee-duration", `${Math.max(10, 34 - velocity * 2)}s`);
+      track.current?.style.setProperty("--marquee-direction", next >= previous ? "normal" : "reverse");
+      previous = next;
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+  const tools = Object.values(SKILLS).flatMap((group) => group.items);
+  return <div className="tech-marquee" aria-label="Technology used in projects"><div ref={track} className="tech-marquee-track">{[...tools, ...tools].map((tool, index) => <span key={`${tool}-${index}`}>{tool}</span>)}</div></div>;
+}
+
+function ContextCursor() {
+  const cursor = useRef(null);
+  useEffect(() => {
+    const node = cursor.current;
+    if (!node || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return undefined;
+    const x = gsap.quickTo(node, "x", { duration: 0.18, ease: "power3" });
+    const y = gsap.quickTo(node, "y", { duration: 0.18, ease: "power3" });
+    const move = (event) => { x(event.clientX); y(event.clientY); };
+    const over = (event) => {
+      const target = event.target.closest?.("[data-cursor-label]");
+      node.textContent = target?.dataset.cursorLabel || "";
+      node.classList.toggle("is-active", Boolean(target));
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    document.addEventListener("pointerover", over);
+    return () => { window.removeEventListener("pointermove", move); document.removeEventListener("pointerover", over); };
+  }, []);
+  return <div ref={cursor} className="context-cursor" aria-hidden="true" />;
 }
 
 function ProjectsSection() {
@@ -203,7 +244,7 @@ function ProjectsSection() {
   };
   return <section className="projects-section wrap" id="projects"><SectionLabel>SELECTED WORK / 04</SectionLabel>
     <div className="projects-header"><h2 data-reveal data-scramble>Four projects. Four problems worth solving.</h2><p data-reveal>Open a case study for the problem, implementation, stack, and current outcome.</p></div>
-    {!selectedProject && <div className="project-list" data-reveal>{PROJECTS.map((project) => <button className="project-row" type="button" key={project.id} data-project-id={project.id} data-flip-id={'project-' + project.id} onClick={() => openProject(project)}>
+    {!selectedProject && <div className="project-list" data-reveal>{PROJECTS.map((project) => <button className="project-row" data-cursor-label="View" type="button" key={project.id} data-project-id={project.id} data-flip-id={'project-' + project.id} onClick={() => openProject(project)}>
       <span className="project-row-number">{project.number}</span><span className="project-row-main"><strong>{project.name}</strong><small>{project.subtitle}</small></span><span className="project-row-type">{project.category}</span><ArrowUpRight size={18} aria-hidden="true" />
       {project.demo && <DemoVideo project={project} preview />}
     </button>)}</div>}
@@ -282,7 +323,7 @@ function CredentialsSection() {
       <strong>{item.title}{item.label && <small className="credential-kind">{item.label}</small>}</strong>
       <time>{item.date}</time>
       <span className="credential-file">{item.certificate
-        ? <button type="button" className="credential-open" onClick={() => { setZoomed(false); setCertificate(item); }}><img src={item.thumb} alt="" loading="lazy" width="120" height="80" />View certificate</button>
+        ? <button type="button" data-cursor-label="Open" className="credential-open" onClick={() => { setZoomed(false); setCertificate(item); }}><img src={item.thumb} alt="" loading="lazy" width="120" height="80" />View certificate</button>
         : null}</span>
     </li>)}</ul>
     <div className="hackathon-line"><strong>Hackathons</strong><span>{CREDENTIALS.hackathons.map((item) => `${item.name} (${item.date}, ${item.participation.toLowerCase()})`).join(" · ")}</span></div>
@@ -313,6 +354,15 @@ export default function App() {
     try { window.sessionStorage.setItem("hj-intro-seen", "1"); } catch { /* Session storage can be disabled. */ }
     setIntroActive(false);
   }
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    const lenis = new Lenis({ autoRaf: false, smoothWheel: true });
+    const tick = (time) => { lenis.raf(time * 1000); ScrollTrigger.update(); };
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+    return () => { gsap.ticker.remove(tick); lenis.destroy(); };
+  }, []);
 
   // Section tracking + scroll progress
   useEffect(() => {
@@ -366,9 +416,9 @@ export default function App() {
       const titleSet = new Set(sectionTitles);
       sectionTitles.forEach((heading) => {
         gsap.fromTo(heading,
-          { autoAlpha: 0, y: 48, scale: 0.985, filter: "blur(12px)", clipPath: "inset(0 0 85% 0)" },
+          { autoAlpha: 0, y: 0, scale: 1, filter: "none", clipPath: "inset(0 0 100% 0)" },
           {
-            autoAlpha: 1, y: 0, scale: 1, filter: "blur(0px)", clipPath: "inset(0 0 0% 0)",
+            autoAlpha: 1, y: 0, scale: 1, filter: "none", clipPath: "inset(0 0 0% 0)",
             duration: gsapDuration.heading, ease: gsapEase.editorial,
             scrollTrigger: { trigger: heading, start: "top 82%", toggleActions: "play none none reverse", fastScrollEnd: true },
           },
@@ -445,6 +495,7 @@ export default function App() {
       <CredentialsSection />
       <ContactSection />
       <Mascot />
+      <ContextCursor />
       <FooterSection />
     </main>
   );
