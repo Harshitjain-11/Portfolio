@@ -10,6 +10,7 @@ export default function ProjectCaseStudy({ project, onClose }) {
     const priorFocus = document.activeElement;
     const priorOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    window.dispatchEvent(new Event("portfolio-scroll-lock"));
     titleRef.current?.focus();
     const onKeyDown = (event) => {
       if (event.key === "Escape") onClose();
@@ -24,6 +25,7 @@ export default function ProjectCaseStudy({ project, onClose }) {
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = priorOverflow;
+      window.dispatchEvent(new Event("portfolio-scroll-unlock"));
       window.removeEventListener("keydown", onKeyDown);
       priorFocus?.focus?.();
     };

@@ -359,9 +359,18 @@ export default function App() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
     const lenis = new Lenis({ autoRaf: false, smoothWheel: true });
     const tick = (time) => { lenis.raf(time * 1000); ScrollTrigger.update(); };
+    const stop = () => lenis.stop();
+    const start = () => lenis.start();
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
-    return () => { gsap.ticker.remove(tick); lenis.destroy(); };
+    window.addEventListener("portfolio-scroll-lock", stop);
+    window.addEventListener("portfolio-scroll-unlock", start);
+    return () => {
+      gsap.ticker.remove(tick);
+      window.removeEventListener("portfolio-scroll-lock", stop);
+      window.removeEventListener("portfolio-scroll-unlock", start);
+      lenis.destroy();
+    };
   }, []);
 
   // Section tracking + scroll progress

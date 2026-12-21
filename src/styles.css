@@ -1891,7 +1891,7 @@ section:not(.hero) > .section-label { margin-bottom: clamp(1rem, 2vw, 1.5rem); }
 .project-row-main strong { font: 600 var(--type-lg)/1.15 var(--font-display); transition: color 180ms ease; }
 .project-row-main small { color: var(--text-secondary); font-size: var(--type-sm); }
 .case-study-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: clamp(0.5rem, 3vw, 2rem); background: color-mix(in srgb, var(--bg-primary) 82%, transparent); }
-.case-study-page { box-sizing: border-box; width: min(100%, 68rem); max-height: 100%; overflow-y: auto; padding: clamp(1.25rem, 5vw, 4rem); border: 1px solid var(--border); background: var(--bg-primary); color: var(--text-primary); box-shadow: var(--shadow-md); }
+.case-study-page { box-sizing: border-box; width: min(100%, 68rem); max-height: 100%; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: clamp(1.25rem, 5vw, 4rem); border: 1px solid var(--border); background: var(--bg-primary); color: var(--text-primary); box-shadow: var(--shadow-md); }
 .case-study-back, .case-study-close { display: inline-flex; align-items: center; gap: 0.5rem; border: 0; padding: 0; background: transparent; color: var(--text-secondary); font: 500 var(--type-sm) var(--font-body); cursor: pointer; }
 .case-study-page > .section-label { margin-top: 3rem; }
 .case-study-title { margin: 0; font: 700 clamp(2.5rem, 8vw, 6rem)/0.98 var(--font-display); letter-spacing: -0.055em; }
