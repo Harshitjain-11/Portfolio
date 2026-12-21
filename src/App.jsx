@@ -251,11 +251,27 @@ function ServicesSection() {
 
 function CredentialsSection() {
   const [certificate, setCertificate] = useState(null);
+  const [zoomed, setZoomed] = useState(false);
+  const lightboxRef = useRef(null);
   const closeLightbox = () => setCertificate(null);
   useEffect(() => {
     if (!certificate) return undefined;
-    const onKeyDown = (event) => { if (event.key === "Escape") closeLightbox(); };
+    const certified = CREDENTIALS.items.filter((item) => item.certificate);
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") closeLightbox();
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        const index = certified.indexOf(certificate);
+        setCertificate(certified[(index + (event.key === "ArrowRight" ? 1 : -1) + certified.length) % certified.length]);
+      }
+      if (event.key === "Tab") {
+        const items = [...lightboxRef.current.querySelectorAll("button, a[href]")];
+        const first = items[0]; const last = items.at(-1);
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    };
     window.addEventListener("keydown", onKeyDown);
+    lightboxRef.current?.querySelector(".certificate-lightbox-close")?.focus();
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [certificate]);
 
@@ -266,17 +282,19 @@ function CredentialsSection() {
       <strong>{item.title}{item.label && <small className="credential-kind">{item.label}</small>}</strong>
       <time>{item.date}</time>
       <span className="credential-file">{item.certificate
-        ? <button type="button" onClick={() => setCertificate(item)}>View certificate</button>
-        : item.certificatePath}</span>
+        ? <button type="button" className="credential-open" onClick={() => { setZoomed(false); setCertificate(item); }}><img src={item.thumb} alt="" loading="lazy" width="120" height="80" />View certificate</button>
+        : null}</span>
     </li>)}</ul>
     <div className="hackathon-line"><strong>Hackathons</strong><span>{CREDENTIALS.hackathons.map((item) => `${item.name} (${item.date}, ${item.participation.toLowerCase()})`).join(" · ")}</span></div>
     <a className="credentials-link" href={CREDENTIALS.fullListUrl || "#credentials"} onClick={CREDENTIALS.fullListUrl ? undefined : (event) => event.preventDefault()} aria-disabled={!CREDENTIALS.fullListUrl}>Full list on LinkedIn <span>{CREDENTIALS.fullListUrl || "TODO — LinkedIn URL"}</span> <ArrowUpRight size={13} /></a>
     {certificate && <div className="certificate-lightbox" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeLightbox(); }}>
-      <section className="certificate-lightbox-panel" role="dialog" aria-modal="true" aria-label={`${certificate.title} certificate`}>
+      <section ref={lightboxRef} className="certificate-lightbox-panel" role="dialog" aria-modal="true" aria-label={`${certificate.title} certificate`}>
         <button type="button" className="certificate-lightbox-close" onClick={closeLightbox} aria-label="Close certificate">Close <X size={16} /></button>
-        {certificate.certificate?.toLowerCase().endsWith(".pdf")
-          ? <iframe title={`${certificate.title} certificate`} src={certificate.certificate} />
-          : <img src={certificate.certificate} alt={`${certificate.title} certificate`} />}
+        <button type="button" className="certificate-zoom" onClick={() => setZoomed((value) => !value)}>{zoomed ? "Fit" : "Zoom"}</button>
+        <button type="button" className="certificate-prev" onClick={() => { const list = CREDENTIALS.items.filter((item) => item.certificate); setCertificate(list[(list.indexOf(certificate) - 1 + list.length) % list.length]); }}>Previous</button>
+        <button type="button" className="certificate-next" onClick={() => { const list = CREDENTIALS.items.filter((item) => item.certificate); setCertificate(list[(list.indexOf(certificate) + 1) % list.length]); }}>Next</button>
+        <img className={zoomed ? "is-zoomed" : ""} src={certificate.certificate} alt={`${certificate.title} certificate from ${certificate.issuer}`} />
+        {certificate.certificate.toLowerCase().endsWith(".pdf") && <a href={certificate.certificate} target="_blank" rel="noreferrer">Open PDF</a>}
       </section>
     </div>}
   </section>;

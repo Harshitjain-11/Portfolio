@@ -55,16 +55,18 @@ export const PROJECTS = [
     problem: "A browser-facing recognition workflow needs to handle live camera frames and enrolled identities.",
     built: "A Flask app using OpenCV for face detection and LBPH recognition, with enrollment and live webcam video.",
     stack: ["Python", "Flask", "OpenCV", "Haar Cascades", "LBPH", "NumPy"],
+    demo: { poster: "/demos/poster-face-vision.svg" },
     outcome: "TODO — add a verified outcome or metric.", live: "TODO", repo: "https://github.com/Harshitjain-11/FaceVault-Face-Recognition-System",
   },
 ];
 
 export const CREDENTIALS = {
   items: [
-    { issuer: "Kaggle x Google", title: "5-Day AI Agents: Intensive Vibe Coding Course", date: "Jul 2026", certificate: null, certificatePath: "TODO: /certs/kaggle-google-5-day-ai-agents.pdf" },
-    { issuer: "Salesforce", title: "Agentblazer Champion", date: "2026 (month TODO)", certificate: "/certs/salesforce-agentblazer-champion.png", certificatePath: null },
-    { issuer: "Google for Developers / EduSkills", title: "AI-ML Virtual Internship", date: "Apr–Jun 2025", label: "Virtual Internship", certificate: "/certs/google-ai-ml-virtual-internship.png", certificatePath: null },
-    { issuer: "UiPath", title: "Studio / Workflow Analyzer", date: "Feb 2026", label: "Completed", certificate: "/certs/uipath-studio-workflow-analyzer.png", certificatePath: null },
+    { issuer: "Kaggle x Google", title: "5-Day AI Agents: Intensive Vibe Coding Course", date: "Jul 2026", certificate: "/certs/kaggle-google-ai-agents.png", thumb: "/certs/thumbs/kaggle-google-ai-agents.webp" },
+    { issuer: "Salesforce", title: "Agentblazer Champion", date: "2026 (month TODO)", certificate: "/certs/salesforce-agentblazer-champion.png", thumb: "/certs/thumbs/salesforce-agentblazer-champion.webp" },
+    { issuer: "Google for Developers / EduSkills", title: "AI-ML Virtual Internship", date: "Apr–Jun 2025", label: "Virtual Internship", certificate: "/certs/google-ai-ml-virtual-internship.png", thumb: "/certs/thumbs/google-ai-ml-virtual-internship.webp" },
+    { issuer: "UiPath", title: "Studio / Workflow Analyzer", date: "Feb 2026", label: "Completed", certificate: "/certs/uipath-studio-workflow-analyzer.png", thumb: "/certs/thumbs/uipath-studio-workflow-analyzer.webp" },
+    { issuer: "OpenAI × GeeksforGeeks", title: "Build with Codex — Certificate of Completion", date: "Date not shown", certificate: "/certs/openai-geeksforgeeks-build-with-codex.png", thumb: "/certs/thumbs/openai-geeksforgeeks-build-with-codex.webp" },
   ],
   hackathons: [
     { name: "Adobe University Hackathon", date: "Aug 2026", participation: "Participant", certificatePath: "TODO: /certs/adobe-university-hackathon-2026.pdf" },
