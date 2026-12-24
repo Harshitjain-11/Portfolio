@@ -242,8 +242,8 @@ function ProjectsSection() {
     setSelectedProject(project);
     if (state) requestAnimationFrame(() => Flip.from(state, { duration: gsapDuration.sharedLayout, ease: gsapEase.editorial, absolute: true }));
   };
-  return <section className="projects-section wrap" id="projects"><SectionLabel>SELECTED WORK / 04</SectionLabel>
-    <div className="projects-header"><h2 data-reveal data-scramble>Four projects. Four problems worth solving.</h2><p data-reveal>Open a case study for the problem, implementation, stack, and current outcome.</p></div>
+  return <section className="projects-section wrap" id="projects"><SectionLabel>{`SELECTED WORK / ${String(PROJECTS.length).padStart(2, "0")}`}</SectionLabel>
+    <div className="projects-header"><h2 data-reveal data-scramble>Three projects. Three problems worth solving.</h2><p data-reveal>Open a case study for the problem, implementation, stack, and current outcome.</p></div>
     {!selectedProject && <div className="project-list" data-reveal>{PROJECTS.map((project) => <button className="project-row" data-cursor-label="View" type="button" key={project.id} data-project-id={project.id} data-flip-id={'project-' + project.id} onClick={() => openProject(project)}>
       <span className="project-row-number">{project.number}</span><span className="project-row-main"><strong>{project.name}</strong><small>{project.subtitle}</small></span><span className="project-row-type">{project.category}</span><ArrowUpRight size={18} aria-hidden="true" />
       {project.demo && <DemoVideo project={project} preview />}
@@ -283,7 +283,7 @@ function ServicesSection() {
   }, []);
 
   return <section className="services-section wrap" id="services"><SectionLabel>SERVICES / FREELANCE</SectionLabel>
-    <div className="services-heading"><h2 data-reveal data-scramble>Small, clear engagements.</h2><p data-reveal>Every build starts with a short scope and a written estimate. Timeline: TODO — confirm a typical delivery window.</p></div>
+    <div className="services-heading"><h2 data-reveal data-scramble>Small, clear engagements.</h2><p data-reveal>Every build starts with a short scope, clear milestones, and a written estimate.</p></div>
     <div className="service-list">{offers.map((offer, index) => <article className="service-row" key={offer.title}><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{offer.title}</h3><p>{offer.detail}</p></div></article>)}</div>
     <div className="process-pin" ref={processViewport} aria-label="Four-step delivery process"><div className="process-strip" ref={processTrack}>{steps.map((step, index) => <div className="process-step" key={step}><span>{String(index + 1).padStart(2, "0")}</span><strong>{step}</strong></div>)}</div></div>
     <a className="btn-primary" href="#contact">Start a project <ArrowUpRight size={16} /></a>

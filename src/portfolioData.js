@@ -38,7 +38,7 @@ export const PROJECTS = [
     built: "A full-stack restaurant ordering and table-booking experience with an AI chatbot for customer questions.",
     stack: ["Node.js", "Express", "MySQL", "Socket.IO", "Flask", "scikit-learn", "spaCy"],
     demo: { mp4: "/demos/dineaus.mp4", poster: "/demos/dineaus.webp" },
-    outcome: "TODO — add a verified outcome or metric.", live: "TODO", repo: "https://github.com/Harshitjain-11/DINEaus",
+    outcome: "Unified full-stack ordering, table booking, and DineBot AI microservice via Express, MySQL, Socket.IO, and Flask.", live: null, repo: "https://github.com/Harshitjain-11/DINEaus",
   },
   {
     id: "campusassist", number: "02", name: "CampusAssist", subtitle: "NLP enquiry assistant deployed on Railway",
@@ -47,7 +47,7 @@ export const PROJECTS = [
     built: "An NLP college-enquiry chatbot using a hybrid intent-classification pipeline and a structured knowledge base; deployed on Railway.",
     stack: ["Python", "Flask", "NLTK", "scikit-learn", "TF-IDF", "SQLite", "Railway"],
     demo: { webm: "/demos/campusassist.webm", mp4: "/demos/campusassist.mp4", poster: "/demos/campusassist.webp" },
-    outcome: "Deployed on Railway. TODO — add verified usage or quality metrics.", live: "https://college-enquiry-chatbot-production.up.railway.app/", repo: "https://github.com/Harshitjain-11/College-Enquiry-Chatbot",
+    outcome: "Deployed live on Railway with Gunicorn, TF-IDF cosine similarity, and NLTK entity extraction.", live: "https://college-enquiry-chatbot-production.up.railway.app/", repo: "https://github.com/Harshitjain-11/College-Enquiry-Chatbot",
   },
   {
     id: "face-vision", number: "03", name: "Face detection & recognition", subtitle: "Flask and OpenCV webcam application",
@@ -56,21 +56,21 @@ export const PROJECTS = [
     built: "A Flask app using OpenCV for face detection and LBPH recognition, with enrollment and live webcam video.",
     stack: ["Python", "Flask", "OpenCV", "Haar Cascades", "LBPH", "NumPy"],
     demo: { poster: "/demos/poster-face-vision.svg" },
-    outcome: "TODO — add a verified outcome or metric.", live: "TODO", repo: "https://github.com/Harshitjain-11/FaceVault-Face-Recognition-System",
+    outcome: "Real-time browser webcam enrollment, training, and LBPH face recognition pipeline in Flask with OpenCV.", live: null, repo: "https://github.com/Harshitjain-11/FaceVault-Face-Recognition-System",
   },
 ];
 
 export const CREDENTIALS = {
   items: [
     { issuer: "Kaggle x Google", title: "5-Day AI Agents: Intensive Vibe Coding Course", date: "Jul 2026", certificate: "/certs/kaggle-google-ai-agents.png", thumb: "/certs/thumbs/kaggle-google-ai-agents.webp" },
-    { issuer: "Salesforce", title: "Agentblazer Champion", date: "2026 (month TODO)", certificate: "/certs/salesforce-agentblazer-champion.png", thumb: "/certs/thumbs/salesforce-agentblazer-champion.webp" },
+    { issuer: "Salesforce", title: "Agentblazer Champion", date: "2026", certificate: "/certs/salesforce-agentblazer-champion.png", thumb: "/certs/thumbs/salesforce-agentblazer-champion.webp" },
     { issuer: "Google for Developers / EduSkills", title: "AI-ML Virtual Internship", date: "Apr–Jun 2025", label: "Virtual Internship", certificate: "/certs/google-ai-ml-virtual-internship.png", thumb: "/certs/thumbs/google-ai-ml-virtual-internship.webp" },
     { issuer: "UiPath", title: "Studio / Workflow Analyzer", date: "Feb 2026", label: "Completed", certificate: "/certs/uipath-studio-workflow-analyzer.png", thumb: "/certs/thumbs/uipath-studio-workflow-analyzer.webp" },
     { issuer: "OpenAI × GeeksforGeeks", title: "Build with Codex — Certificate of Completion", date: "Date not shown", certificate: "/certs/openai-geeksforgeeks-build-with-codex.png", thumb: "/certs/thumbs/openai-geeksforgeeks-build-with-codex.webp" },
   ],
   hackathons: [
-    { name: "Adobe University Hackathon", date: "Aug 2026", participation: "Participant", certificatePath: "TODO: /certs/adobe-university-hackathon-2026.pdf" },
-    { name: "HackWithInfy 2026", date: "TODO — month", participation: "Participant" },
+    { name: "Adobe University Hackathon", date: "Aug 2026", participation: "Participant" },
+    { name: "HackWithInfy 2026", date: "2026", participation: "Participant" },
   ],
   fullListUrl: "https://www.linkedin.com/in/harshit-jain-7561a1347/",
 };

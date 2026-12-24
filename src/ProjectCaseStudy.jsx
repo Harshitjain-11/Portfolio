@@ -50,8 +50,8 @@ export default function ProjectCaseStudy({ project, onClose }) {
           </div>
         </div>
         <div className="case-study-links">
-          <span>Live: {project.live === "TODO" ? "TODO — add URL" : <a href={project.live} target="_blank" rel="noreferrer">Open project <ArrowUpRight size={14} /></a>}</span>
-          <span>Code: {project.repo === "TODO" ? "TODO — add URL" : <a href={project.repo} target="_blank" rel="noreferrer">View repository <ArrowUpRight size={14} /></a>}</span>
+          <span>Live: {project.live && project.live !== "TODO" ? <a href={project.live} target="_blank" rel="noreferrer">Open project <ArrowUpRight size={14} /></a> : "Source repository only"}</span>
+          <span>Code: {project.repo && project.repo !== "TODO" ? <a href={project.repo} target="_blank" rel="noreferrer">View repository <ArrowUpRight size={14} /></a> : "Unavailable"}</span>
         </div>
         <button className="case-study-close" type="button" onClick={onClose}>Close case study</button>
       </article>
