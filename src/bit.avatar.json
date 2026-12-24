@@ -1,0 +1,62 @@
+{
+  "name": "Bit",
+  "body": {
+    "primary": {
+      "type": "cube",
+      "width": 220,
+      "height": 205,
+      "depth": 195,
+      "roundness": 0.78
+    },
+    "nodes": [
+      {
+        "color": "#e9e6df",
+        "followsHead": true,
+        "surface": {
+          "type": "cylinder",
+          "width": 16,
+          "height": 42,
+          "depth": 16,
+          "roundness": 0.5,
+          "morphRoundness": 0
+        },
+        "position": [0, -112, -4],
+        "rotation": [0, 0, 0]
+      },
+      {
+        "color": "#ff4f2e",
+        "followsHead": true,
+        "surface": {
+          "type": "cube",
+          "width": 34,
+          "height": 34,
+          "depth": 34,
+          "roundness": 0.55
+        },
+        "position": [0, -138, -4],
+        "rotation": [0, 12, 0]
+      }
+    ]
+  },
+  "colors": {
+    "body": "#ff4f2e",
+    "eyes": "#0c0e10"
+  },
+  "style": {
+    "outline": {
+      "enabled": true,
+      "color": "#0c0e10",
+      "width": 2,
+      "opacity": 0.22
+    }
+  },
+  "face": {
+    "eyes": {
+      "width": 1.08,
+      "height": 1.24,
+      "gap": 0.92,
+      "shiftY": -0.02
+    },
+    "perspective": 3.4
+  }
+}

@@ -1,107 +1,118 @@
 import { useEffect, useRef, useState } from "react";
-import { gsap } from "gsap";
-import { gsapDuration, gsapEase } from "./motion/tokens.js";
-
-const MOODS = [
-  "idle",
-  "waking",
-  "happy",
-  "excited",
-  "drowsy",
-  "sleepy",
-  "curious",
-  "thinking",
-  "confused",
-  "laughing",
-  "celebrate",
-];
+import { ArrowUpRight, Download, Sparkles, X } from "lucide-react";
+import { createAvatar } from "@bible-strong/avatar-web";
+import bitCharacter from "./bit.avatar.json";
+import { IDENTITY, PROJECTS, SKILLS } from "./portfolioData.js";
 
 const SECTION_GUIDE = {
-  projects: { mood: "curious", tip: "Click any row for architecture notes." },
-  services: { mood: "thinking", tip: "Clear scope, built in reviewable slices." },
-  stack: { mood: "idle", tip: "Every tool here shipped in real work." },
-  about: { mood: "happy", tip: "Based in Gwalior — building AI products." },
-  credentials: { mood: "curious", tip: "Click any scan to verify certificates." },
-  contact: { mood: "happy", tip: "Have an idea? Drop a quick note." },
+  top: { state: "idle", tip: "Hey! I'm Bit — click me for a quick tour." },
+  projects: { state: "curious", tip: "Click any project for the full case study." },
+  services: { state: "coding", tip: "Clear scope, built in reviewable slices." },
+  stack: { state: "computing", tip: "Every tool here shipped in real work." },
+  about: { state: "proud", tip: "Based in Gwalior — building AI products." },
+  credentials: { state: "searching", tip: "Click any scan to inspect certificates." },
+  contact: { state: "happy", tip: "Have an idea? Drop a quick note." },
 };
 
-function Eye({ side, mood, blink }) {
-  const x = side === "left" ? 88 : 152;
-  if (blink || mood === "sleepy") {
-    return <path d={`M${x - 10} 124 Q${x} 129 ${x + 10} 124`} className="bit-eye-line" />;
-  }
-  if (mood === "drowsy" || mood === "waking") {
-    return <path d={`M${x - 10} 121 L${x + 10} 123`} className="bit-eye-line" />;
-  }
-  if (mood === "happy" || mood === "laughing" || mood === "celebrate") {
-    return <path d={`M${x - 10} 127 Q${x} 111 ${x + 10} 127`} className="bit-eye-line" />;
-  }
-  const radius = mood === "excited" ? 12 : mood === "curious" && side === "right" ? 13 : 10;
-  const angle = mood === "confused" ? (side === "left" ? -14 : 14) : 0;
-  const offsetX = mood === "thinking" ? 4 : 0;
-  const offsetY = mood === "thinking" ? -4 : 0;
-  return (
-    <g transform={`rotate(${angle} ${x} 122) translate(${offsetX} ${offsetY})`}>
-      <ellipse cx={x} cy="123" rx={radius} ry={mood === "excited" ? 15 : 19} className="bit-eye" />
-      {(mood === "excited" || mood === "curious") && (
-        <circle cx={x - 2} cy="116" r="3" className="bit-eye-highlight" />
-      )}
-    </g>
-  );
-}
+const QUICK_PROMPTS = [
+  {
+    id: "work",
+    label: "What does Harshit build?",
+    state: "proud",
+    poke: "nod",
+    answer: `Harshit builds practical AI features and full-stack web products — including NLP chatbots, RAG pipelines, and computer-vision apps (${PROJECTS.map((p) => p.name).join(", ")}).`,
+    href: "#projects",
+    cta: "Explore projects",
+  },
+  {
+    id: "ai",
+    label: "Show top AI project",
+    state: "excited",
+    poke: "bounce",
+    answer: `${PROJECTS[1].name} is live on Railway — an NLP college-enquiry assistant using TF-IDF cosine similarity, NLTK entity extraction, and a structured knowledge base.`,
+    href: PROJECTS[1].live,
+    external: true,
+    cta: "Open live app",
+  },
+  {
+    id: "stack",
+    label: "Core tech stack?",
+    state: "coding",
+    poke: "nod",
+    answer: `Primary stack: ${SKILLS.programming.items.slice(0, 4).join(", ")} · AI/ML: ${SKILLS.aiml.items.slice(0, 5).join(", ")} · Web: React, Node.js, Express, Flask.`,
+    href: "#stack",
+    cta: "Jump to stack",
+  },
+  {
+    id: "hire",
+    label: "How to hire / contact?",
+    state: "happy",
+    poke: "bounce",
+    answer: `${IDENTITY.availability}. Email directly at ${IDENTITY.email} or use the quick form below.`,
+    href: "#contact",
+    cta: "Go to contact",
+  },
+];
 
-export default function Mascot({ mood = "idle" }) {
-  const bodyRef = useRef(null);
-  const antennaRef = useRef(null);
-  const [currentMood, setCurrentMood] = useState(MOODS.includes(mood) ? mood : "idle");
-  const moodRef = useRef(currentMood);
-  const [blink, setBlink] = useState(false);
-  const [heroVisible, setHeroVisible] = useState(true);
-  const [tip, setTip] = useState("");
+export default function Mascot() {
+  const hostRef = useRef(null);
+  const avatarRef = useRef(null);
+  const panelRef = useRef(null);
   const tipMutedRef = useRef(false);
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const idleStateRef = useRef("idle");
 
+  const [liveState, setLiveState] = useState("waking");
+  const [tip, setTip] = useState("");
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [activePrompt, setActivePrompt] = useState(QUICK_PROMPTS[0]);
+  const [reduced, setReduced] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      : false
+  );
+
+  // Track reduced-motion changes
   useEffect(() => {
-    const hero = document.getElementById("top");
-    if (!hero) return undefined;
-    const observer = new IntersectionObserver(
-      ([entry]) => setHeroVisible(entry.isIntersecting),
-      { threshold: 0.1 }
-    );
-    observer.observe(hero);
-    return () => observer.disconnect();
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = (e) => setReduced(e.matches);
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
   }, []);
 
+  // Mount @bible-strong/avatar-web procedural character
   useEffect(() => {
-    const body = bodyRef.current;
-    const antenna = antennaRef.current;
-    if (reduced || !body || !antenna) return undefined;
-    const breath = gsap.to(body, {
-      scaleY: 1.02,
-      transformOrigin: "50% 100%",
-      duration: gsapDuration.mascotBreath,
-      ease: gsapEase.standard,
-      yoyo: true,
-      repeat: -1,
+    const host = hostRef.current;
+    if (!host) return undefined;
+
+    const controller = createAvatar(host, {
+      character: bitCharacter,
+      state: reduced ? "idle" : "waking",
+      followPointer: !reduced,
+      size: "100%",
+      ariaLabel: "Bit, Harshit's animated portfolio assistant",
+      onStateChange: (next) => {
+        if (next) {
+          idleStateRef.current = next;
+          setLiveState(next);
+        }
+      },
     });
-    const wobble = gsap.to(antenna, {
-      rotate: 5,
-      transformOrigin: "50% 100%",
-      duration: gsapDuration.mascotAntenna,
-      ease: "sine.inOut",
-      yoyo: true,
-      repeat: -1,
-    });
+
+    avatarRef.current = controller;
+
     return () => {
-      breath.kill();
-      wobble.kill();
+      avatarRef.current = null;
+      controller.destroy();
     };
   }, [reduced]);
 
+  // Visitor & section reactions
   useEffect(() => {
-    if (reduced) return undefined;
+    const avatar = avatarRef.current;
+    if (!avatar || reduced) return undefined;
+
     let alive = true;
-    let moodTimer;
+    let revertTimer;
     let tipTimer;
     let drowsyTimer;
     let sleepTimer;
@@ -113,54 +124,59 @@ export default function Mascot({ mood = "idle" }) {
       tipTimer = window.setTimeout(() => alive && setTip(""), duration);
     };
 
-    const setMood = (next, duration = 0) => {
-      if (!MOODS.includes(next)) return;
-      window.clearTimeout(moodTimer);
-      moodRef.current = next;
-      setCurrentMood(next);
-      if (duration) {
-        moodTimer = window.setTimeout(() => alive && setMood("idle"), duration);
+    const triggerState = (stateName, duration = 0, pokeGesture = null) => {
+      window.clearTimeout(revertTimer);
+      const ok = avatar.setState(stateName);
+      if (ok) {
+        idleStateRef.current = stateName;
+        setLiveState(stateName);
+      }
+      if (pokeGesture) avatar.poke(pokeGesture);
+      if (duration > 0) {
+        revertTimer = window.setTimeout(() => {
+          if (!alive) return;
+          avatar.setState("idle");
+          idleStateRef.current = "idle";
+          setLiveState("idle");
+        }, duration);
       }
     };
 
+    // Welcome tip once Bit finishes waking
+    const welcomeTimer = window.setTimeout(() => {
+      if (alive) showTip(SECTION_GUIDE.top.tip, 4400);
+    }, 950);
+
     const onTheme = () => {
       const dark = document.documentElement.dataset.theme === "dark";
-      setMood(dark ? "drowsy" : "happy", 1500);
+      triggerState(dark ? "drowsy" : "happy", 1800, "nod");
       showTip(dark ? "Night shift mode." : "Fresh paper palette.", 2600);
     };
 
     const onMood = (event) => {
       const nextMood = event.detail?.mood || "idle";
-      setMood(nextMood, event.detail?.duration || 2200);
+      const poke = event.detail?.bounce ? "bounce" : nextMood === "confused" ? "nod" : null;
+      triggerState(nextMood, event.detail?.duration || 2400, poke);
       if (event.detail?.tip) showTip(event.detail.tip, 3600);
-      if (event.detail?.bounce && bodyRef.current) {
-        gsap.fromTo(
-          bodyRef.current,
-          { y: 0 },
-          {
-            y: nextMood === "celebrate" ? -13 : -9,
-            yoyo: true,
-            repeat: nextMood === "celebrate" ? 3 : 1,
-            duration: gsapDuration.mascotReaction,
-            ease: gsapEase.entrance,
-          }
-        );
-      }
     };
 
-    const onHireOver = (event) => {
-      if (event.target.closest?.(".hire-cta")) {
-        setMood("excited");
+    const onPointerOver = (event) => {
+      if (event.target.closest?.(".hire-cta, .btn-primary")) {
+        triggerState("excited", 0, "bounce");
         showTip("Ready when you are!", 2800);
-      }
-    };
-    const onHireOut = (event) => {
-      if (event.target.closest?.(".hire-cta") && !event.relatedTarget?.closest?.(".hire-cta")) {
-        setMood("idle");
+      } else if (event.target.closest?.(".project-row")) {
+        triggerState("curious", 0);
       }
     };
 
-    let lastSection = "";
+    const onPointerOut = (event) => {
+      const fromCta = event.target.closest?.(".hire-cta, .btn-primary, .project-row");
+      if (fromCta && !event.relatedTarget?.closest?.(".hire-cta, .btn-primary, .project-row")) {
+        triggerState("idle");
+      }
+    };
+
+    let lastSection = "top";
     const sectionObserver = new IntersectionObserver(
       (entries) => {
         const top = entries
@@ -172,127 +188,107 @@ export default function Mascot({ mood = "idle" }) {
         lastSection = id;
         const guide = SECTION_GUIDE[id];
         if (guide) {
-          setMood(guide.mood, 2200);
-          showTip(guide.tip, 4200);
+          triggerState(guide.state, 2400);
+          showTip(guide.tip, 4000);
         }
       },
       { threshold: 0.3 }
     );
 
     Object.keys(SECTION_GUIDE).forEach((id) => {
-      const section = document.getElementById(id);
-      if (section) sectionObserver.observe(section);
+      const el = document.getElementById(id);
+      if (el) sectionObserver.observe(el);
     });
 
     const resetIdle = () => {
       window.clearTimeout(drowsyTimer);
       window.clearTimeout(sleepTimer);
-      if (moodRef.current === "sleepy" || moodRef.current === "drowsy") {
-        setMood("waking", 900);
+      if (idleStateRef.current === "sleeping" || idleStateRef.current === "drowsy") {
+        triggerState("waking", 0, "nod");
       }
       drowsyTimer = window.setTimeout(() => {
-        if (alive) setMood("drowsy");
+        if (alive) triggerState("drowsy");
       }, 24000);
       sleepTimer = window.setTimeout(() => {
-        if (alive) setMood("sleepy");
+        if (alive) triggerState("sleeping");
       }, 30000);
     };
 
     document.addEventListener("portfolio-theme-change", onTheme);
     window.addEventListener("bit:mood", onMood);
-    document.addEventListener("pointerover", onHireOver);
-    document.addEventListener("pointerout", onHireOut);
-    document.addEventListener("focusin", onHireOver);
-    document.addEventListener("focusout", onHireOut);
+    document.addEventListener("pointerover", onPointerOver);
+    document.addEventListener("pointerout", onPointerOut);
+    document.addEventListener("focusin", onPointerOver);
+    document.addEventListener("focusout", onPointerOut);
     ["pointermove", "keydown", "wheel", "touchstart"].forEach((type) =>
       window.addEventListener(type, resetIdle, { passive: true })
     );
-
-    // Waking -> happy -> idle sequence on first mount
-    setMood("waking");
-    const wakeTimer = window.setTimeout(() => alive && setMood("happy", 900), 800);
-    const idleStartTimer = window.setTimeout(() => alive && setMood("idle"), 1900);
     resetIdle();
 
     return () => {
       alive = false;
-      window.clearTimeout(moodTimer);
+      window.clearTimeout(welcomeTimer);
+      window.clearTimeout(revertTimer);
       window.clearTimeout(tipTimer);
       window.clearTimeout(drowsyTimer);
       window.clearTimeout(sleepTimer);
-      window.clearTimeout(wakeTimer);
-      window.clearTimeout(idleStartTimer);
       sectionObserver.disconnect();
       document.removeEventListener("portfolio-theme-change", onTheme);
       window.removeEventListener("bit:mood", onMood);
-      document.removeEventListener("pointerover", onHireOver);
-      document.removeEventListener("pointerout", onHireOut);
-      document.removeEventListener("focusin", onHireOver);
-      document.removeEventListener("focusout", onHireOut);
+      document.removeEventListener("pointerover", onPointerOver);
+      document.removeEventListener("pointerout", onPointerOut);
+      document.removeEventListener("focusin", onPointerOver);
+      document.removeEventListener("focusout", onPointerOut);
       ["pointermove", "keydown", "wheel", "touchstart"].forEach((type) =>
         window.removeEventListener(type, resetIdle)
       );
     };
   }, [reduced]);
 
+  // Close floating assistant on Escape or outside click
   useEffect(() => {
-    if (reduced) return undefined;
-    let timer;
-    let blinkTimeout;
-    const blinkAgain = () => {
-      timer = window.setTimeout(() => {
-        setBlink(true);
-        blinkTimeout = window.setTimeout(() => setBlink(false), 140);
-        blinkAgain();
-      }, 3000 + Math.random() * 3000);
+    if (!assistantOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setAssistantOpen(false);
     };
-    blinkAgain();
+    const onPointerDown = (e) => {
+      if (!e.target.closest?.(".bit-companion")) {
+        setAssistantOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
     return () => {
-      window.clearTimeout(timer);
-      window.clearTimeout(blinkTimeout);
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
     };
-  }, [reduced]);
+  }, [assistantOpen]);
 
-  useEffect(() => {
-    if (reduced || !bodyRef.current) return;
-    if (currentMood === "laughing") {
-      gsap.fromTo(
-        bodyRef.current,
-        { y: 0, rotate: 0 },
-        {
-          y: -8,
-          rotate: -3,
-          yoyo: true,
-          repeat: 3,
-          duration: gsapDuration.mascotReaction / 2,
-          ease: gsapEase.entrance,
-        }
-      );
-    } else if (currentMood === "celebrate") {
-      gsap.fromTo(
-        bodyRef.current,
-        { y: 0, scale: 1 },
-        {
-          y: -12,
-          scale: 1.05,
-          yoyo: true,
-          repeat: 3,
-          duration: gsapDuration.mascotReaction / 2,
-          ease: gsapEase.entrance,
-        }
-      );
+  const handleMascotClick = () => {
+    const avatar = avatarRef.current;
+    if (avatar && !reduced) {
+      avatar.setState(assistantOpen ? "idle" : "laughing");
+      avatar.poke(assistantOpen ? "nod" : "spin");
+      if (!assistantOpen) {
+        window.setTimeout(() => {
+          avatarRef.current?.setState("listening");
+        }, 1400);
+      }
     }
-  }, [currentMood, reduced]);
+    setTip("");
+    setAssistantOpen((open) => !open);
+  };
 
-  const handleClick = () => {
-    if (reduced) return;
-    tipMutedRef.current = false;
-    setCurrentMood("laughing");
-    setTip("Hehe — let's build something cool!");
-    window.setTimeout(() => {
-      setCurrentMood("idle");
-      setTip("");
-    }, 1700);
+  const handleQuickPrompt = (prompt) => {
+    setActivePrompt(prompt);
+    const avatar = avatarRef.current;
+    if (avatar && !reduced) {
+      avatar.setState("thinking");
+      window.setTimeout(() => {
+        avatarRef.current?.setState(prompt.state);
+        avatarRef.current?.poke(prompt.poke);
+      }, 260);
+    }
   };
 
   const dismissTip = () => {
@@ -300,14 +296,70 @@ export default function Mascot({ mood = "idle" }) {
     setTip("");
   };
 
-  const effectiveMood = reduced ? "idle" : currentMood;
-
   return (
-    <div
-      className={`bit-companion${heroVisible ? " is-hero-visible" : ""}`}
-      aria-hidden={heroVisible}
-    >
-      {!reduced && tip && !heroVisible && (
+    <div className={`bit-companion${assistantOpen ? " is-open" : ""}`}>
+      {assistantOpen && (
+        <section
+          ref={panelRef}
+          className="bit-assistant-panel"
+          role="dialog"
+          aria-label="Bit floating portfolio assistant"
+        >
+          <header className="bit-assistant-head">
+            <span className="bit-assistant-title">
+              <Sparkles size={13} aria-hidden="true" />
+              BIT // ASSISTANT
+            </span>
+            <span className="bit-assistant-state">{liveState}</span>
+            <button
+              type="button"
+              className="bit-assistant-close"
+              onClick={() => setAssistantOpen(false)}
+              aria-label="Close Bit assistant"
+            >
+              <X size={15} />
+            </button>
+          </header>
+
+          <div className="bit-assistant-chips" role="group" aria-label="Quick questions">
+            {QUICK_PROMPTS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`bit-chip${activePrompt.id === item.id ? " is-active" : ""}`}
+                onClick={() => handleQuickPrompt(item)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="bit-assistant-reply" aria-live="polite">
+            <p>{activePrompt.answer}</p>
+            <a
+              href={activePrompt.href}
+              target={activePrompt.external ? "_blank" : undefined}
+              rel={activePrompt.external ? "noreferrer" : undefined}
+              className="bit-reply-link"
+              onClick={() => {
+                if (!activePrompt.external) setAssistantOpen(false);
+              }}
+            >
+              {activePrompt.cta} <ArrowUpRight size={13} />
+            </a>
+          </div>
+
+          <footer className="bit-assistant-foot">
+            <a href="#projects" onClick={() => setAssistantOpen(false)}>Work</a>
+            <a href={IDENTITY.resumeUrl} download>
+              <Download size={12} /> Resume
+            </a>
+            <a href="#contact" onClick={() => setAssistantOpen(false)}>Hire me</a>
+          </footer>
+        </section>
+      )}
+
+      {!reduced && tip && !assistantOpen && (
         <div className="bit-bubble" role="status" aria-live="polite">
           <span>{tip}</span>
           <button
@@ -322,36 +374,16 @@ export default function Mascot({ mood = "idle" }) {
       )}
 
       <button
-        className={`bit-mascot bit-mascot--${effectiveMood}`}
+        className={`bit-mascot bit-mascot--${reduced ? "idle" : liveState}`}
         type="button"
-        aria-label={`Bit mascot, currently ${effectiveMood}. Click to interact`}
-        tabIndex={heroVisible ? -1 : 0}
-        onClick={handleClick}
+        aria-label={`Bit floating assistant (${liveState}). Click to open quick guide`}
+        aria-expanded={assistantOpen}
+        onClick={handleMascotClick}
       >
-        <svg viewBox="0 0 240 230" role="img" aria-hidden="true">
-          <ellipse cx="120" cy="214" rx="64" ry="9" className="bit-shadow" />
-          <g ref={antennaRef} className="bit-antenna">
-            <line x1="120" y1="30" x2="120" y2="52" className="bit-antenna-stem" />
-            <rect x="110" y="14" width="20" height="20" rx="4" className="bit-antenna-tip" />
-          </g>
-          <g
-            ref={bodyRef}
-            className={`bit-body${effectiveMood === "curious" ? " is-curious" : ""}`}
-          >
-            <rect x="30" y="48" width="180" height="162" rx="64" className="bit-shell" />
-            <path d="M30 156 Q120 199 210 156 L210 225 Q120 253 30 225Z" className="bit-shell-shade" />
-            <rect x="52" y="64" width="34" height="12" rx="6" transform="rotate(-18 69 70)" className="bit-highlight" />
-            <Eye side="left" mood={effectiveMood} blink={blink && !reduced} />
-            <Eye side="right" mood={effectiveMood} blink={blink && !reduced} />
-            {effectiveMood === "sleepy" && <text x="174" y="82" className="bit-sleep-z">z</text>}
-            {effectiveMood === "celebrate" && (
-              <g className="bit-sparkles">
-                <circle cx="44" cy="40" r="5" className="bit-sparkle-dot" />
-                <circle cx="196" cy="42" r="4" className="bit-sparkle-dot" />
-              </g>
-            )}
-          </g>
-        </svg>
+        <span className="bit-float-stage">
+          <span ref={hostRef} className="bit-avatar-host" />
+        </span>
+        <span className="bit-ground-shadow" aria-hidden="true" />
       </button>
     </div>
   );
