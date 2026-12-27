@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { assetUrl } from "./portfolioData.js";
 
-export const PORTRAIT_SRC = "/portrait-cutout.png";
+export const PORTRAIT_SRC = assetUrl("/portrait-cutout.png");
 
 export default function AsciiPortrait() {
   const frameRef = useRef(null);

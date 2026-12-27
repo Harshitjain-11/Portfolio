@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { assetUrl } from "./portfolioData.js";
 
 let activeVideo = null;
 
@@ -32,10 +33,10 @@ export default function DemoVideo({ project, preview = false, className = "" }) 
   }, [enabled, visible]);
 
   return <span ref={rootRef} data-cursor-label={preview ? "Play" : undefined} className={`demo-video ${preview ? "demo-video-preview" : ""} ${className}`}>
-    <video ref={videoRef} muted loop playsInline preload="none" poster={project.demo?.poster} width="1280" height="720" aria-label={`${project.name} product demo`}>
+    <video ref={videoRef} muted loop playsInline preload="metadata" poster={project.demo?.poster} width="1280" height="720" aria-label={`${project.name} product demo`}>
       {project.demo?.webm && <source src={project.demo.webm} type="video/webm" />}
       {project.demo?.mp4 && <source src={project.demo.mp4} type="video/mp4" />}
     </video>
-    <img className="demo-video-poster" src={project.demo?.poster || `/demos/poster-${project.id}.svg`} alt="" loading="lazy" width="1280" height="720" />
+    <img className="demo-video-poster" src={project.demo?.poster || assetUrl(`/demos/poster-${project.id}.svg`)} alt="" loading="lazy" width="1280" height="720" />
   </span>;
 }
