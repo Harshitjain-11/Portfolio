@@ -1,32 +1,32 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Download, Sparkles, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUpRight, Download, X } from "lucide-react";
 import { createAvatar } from "@bible-strong/avatar-web";
-import { AVATAR_CHARACTERS } from "./avatarCharacters.js";
+import { getThemedCharacters } from "./avatarCharacters.js";
 import { IDENTITY, PROJECTS, SKILLS } from "./portfolioData.js";
 
 const SECTION_GUIDE = {
-  top: { state: "idle", tip: "Move your mouse — I follow! Click or drag me." },
-  projects: { state: "curious", tip: "Click any project for the full case study." },
-  services: { state: "coding", tip: "Clear scope, built in reviewable slices." },
-  stack: { state: "computing", tip: "Every tool here shipped in real work." },
-  about: { state: "proud", tip: "Based in Gwalior — building AI products." },
-  credentials: { state: "searching", tip: "Click any scan to inspect certificates." },
-  contact: { state: "happy", tip: "Have an idea? Drop a quick note." },
+  top: { state: "idle", tip: "Click for tour · Drag to move" },
+  projects: { state: "curious", tip: "Open any project for case study" },
+  services: { state: "coding", tip: "Scoped builds with clear delivery" },
+  stack: { state: "computing", tip: "Tools shipped in production" },
+  about: { state: "proud", tip: "Gwalior, IN · Applied AI + Web" },
+  credentials: { state: "searching", tip: "Click any row to view scan" },
+  contact: { state: "happy", tip: "Ready for new projects & roles" },
 };
 
 const QUICK_PROMPTS = [
   {
     id: "work",
-    label: "What does Harshit build?",
+    label: "What he builds",
     state: "proud",
     poke: "nod",
-    answer: `Harshit builds practical AI features and full-stack web products — including NLP chatbots, RAG pipelines, and computer-vision apps (${PROJECTS.map((p) => p.name).join(", ")}).`,
+    answer: `Practical AI features and full-stack web products — NLP chatbots, RAG pipelines, and computer-vision apps (${PROJECTS.map((p) => p.name).join(", ")}).`,
     href: "#projects",
-    cta: "Explore projects",
+    cta: "View projects",
   },
   {
     id: "ai",
-    label: "Show top AI project",
+    label: "Live AI demo",
     state: "excited",
     poke: "bounce",
     answer: `${PROJECTS[1].name} is live on Railway — an NLP college-enquiry assistant using TF-IDF cosine similarity, NLTK entity extraction, and a structured knowledge base.`,
@@ -36,21 +36,21 @@ const QUICK_PROMPTS = [
   },
   {
     id: "stack",
-    label: "Core tech stack?",
+    label: "Tech stack",
     state: "coding",
     poke: "nod",
-    answer: `Primary stack: ${SKILLS.programming.items.slice(0, 4).join(", ")} · AI/ML: ${SKILLS.aiml.items.slice(0, 5).join(", ")} · Web: React, Node.js, Express, Flask.`,
+    answer: `Core: ${SKILLS.programming.items.slice(0, 4).join(", ")} · AI/ML: ${SKILLS.aiml.items.slice(0, 5).join(", ")} · Web: React, Node.js, Express, Flask.`,
     href: "#stack",
-    cta: "Jump to stack",
+    cta: "See full stack",
   },
   {
     id: "hire",
-    label: "How to hire / contact?",
+    label: "Hire / Contact",
     state: "happy",
     poke: "bounce",
-    answer: `${IDENTITY.availability}. Email directly at ${IDENTITY.email} or use the quick form below.`,
+    answer: `${IDENTITY.availability}. Reach out at ${IDENTITY.email} or send a message below.`,
     href: "#contact",
-    cta: "Go to contact",
+    cta: "Contact Harshit",
   },
 ];
 
@@ -59,22 +59,26 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 function getSavedCharacterId() {
   try {
     const saved = window.localStorage.getItem("portfolio-mascot-id");
-    if (saved && AVATAR_CHARACTERS.some((item) => item.id === saved)) return saved;
+    if (saved && ["bit", "orb", "node", "stealth"].includes(saved)) return saved;
   } catch {
     /* Ignore storage errors. */
   }
   return "bit";
 }
 
+function getCurrentTheme() {
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+}
+
 export default function Mascot() {
   const hostRef = useRef(null);
-  const companionRef = useRef(null);
   const stageRef = useRef(null);
   const avatarRef = useRef(null);
   const tipMutedRef = useRef(false);
   const idleStateRef = useRef("idle");
   const dragRef = useRef({ active: false, moved: false, startX: 0, startY: 0, baseX: 0, baseY: 0 });
 
+  const [theme, setTheme] = useState(getCurrentTheme);
   const [characterId, setCharacterId] = useState(getSavedCharacterId);
   const [liveState, setLiveState] = useState("waking");
   const [tip, setTip] = useState("");
@@ -88,7 +92,8 @@ export default function Mascot() {
       : false
   );
 
-  const selectedEntry = AVATAR_CHARACTERS.find((item) => item.id === characterId) || AVATAR_CHARACTERS[0];
+  const characters = useMemo(() => getThemedCharacters(theme), [theme]);
+  const selectedEntry = characters.find((item) => item.id === characterId) || characters[0];
 
   // Track reduced-motion changes
   useEffect(() => {
@@ -98,7 +103,14 @@ export default function Mascot() {
     return () => mq.removeEventListener?.("change", onChange);
   }, []);
 
-  // Mount @bible-strong/avatar-web procedural character (re-mounts cleanly when character preset changes)
+  // Keep mascot colors synchronized with site dark/light theme
+  useEffect(() => {
+    const syncTheme = () => setTheme(getCurrentTheme());
+    document.addEventListener("portfolio-theme-change", syncTheme);
+    return () => document.removeEventListener("portfolio-theme-change", syncTheme);
+  }, []);
+
+  // Mount @bible-strong/avatar-web procedural character
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return undefined;
@@ -108,7 +120,7 @@ export default function Mascot() {
       state: reduced ? "idle" : "waking",
       followPointer: false,
       size: "100%",
-      ariaLabel: `${selectedEntry.label}, Harshit's animated portfolio assistant`,
+      ariaLabel: `${selectedEntry.label}, Harshit's floating portfolio assistant`,
       onStateChange: (next) => {
         if (next) {
           idleStateRef.current = next;
@@ -125,7 +137,7 @@ export default function Mascot() {
     };
   }, [reduced, selectedEntry]);
 
-  // Full-viewport mouse gaze tracking + subtle 3D parallax lean on the mascot body
+  // Full-viewport mouse gaze tracking + subtle restrained tilt
   useEffect(() => {
     const avatar = avatarRef.current;
     if (!avatar || reduced) return undefined;
@@ -153,9 +165,9 @@ export default function Mascot() {
       curY += (targetY - curY) * 0.14;
       avatarRef.current?.setLookAt([Number(curX.toFixed(3)), Number(curY.toFixed(3))]);
       if (stageRef.current) {
-        stageRef.current.style.setProperty("--bit-mx", `${(curX * 8).toFixed(2)}px`);
-        stageRef.current.style.setProperty("--bit-my", `${(-curY * 6).toFixed(2)}px`);
-        stageRef.current.style.setProperty("--bit-tilt", `${(curX * 5).toFixed(2)}deg`);
+        stageRef.current.style.setProperty("--bit-mx", `${(curX * 4.5).toFixed(2)}px`);
+        stageRef.current.style.setProperty("--bit-my", `${(-curY * 3.5).toFixed(2)}px`);
+        stageRef.current.style.setProperty("--bit-tilt", `${(curX * 3.5).toFixed(2)}deg`);
       }
       raf = requestAnimationFrame(tick);
     };
@@ -182,7 +194,7 @@ export default function Mascot() {
     let drowsyTimer;
     let sleepTimer;
 
-    const showTip = (text, duration = 4200) => {
+    const showTip = (text, duration = 3800) => {
       if (!text || tipMutedRef.current) return;
       window.clearTimeout(tipTimer);
       setTip(text);
@@ -208,26 +220,26 @@ export default function Mascot() {
     };
 
     const welcomeTimer = window.setTimeout(() => {
-      if (alive) showTip(SECTION_GUIDE.top.tip, 4400);
-    }, 950);
+      if (alive) showTip(SECTION_GUIDE.top.tip, 4000);
+    }, 1000);
 
     const onTheme = () => {
-      const dark = document.documentElement.dataset.theme === "dark";
-      triggerState(dark ? "drowsy" : "happy", 1800, "nod");
-      showTip(dark ? "Night shift mode." : "Fresh paper palette.", 2600);
+      const dark = getCurrentTheme() === "dark";
+      triggerState(dark ? "drowsy" : "happy", 1600, "nod");
+      showTip(dark ? "Dark mode active." : "Paper mode active.", 2400);
     };
 
     const onMood = (event) => {
       const nextMood = event.detail?.mood || "idle";
       const poke = event.detail?.bounce ? "bounce" : nextMood === "confused" ? "nod" : null;
-      triggerState(nextMood, event.detail?.duration || 2400, poke);
-      if (event.detail?.tip) showTip(event.detail.tip, 3600);
+      triggerState(nextMood, event.detail?.duration || 2200, poke);
+      if (event.detail?.tip) showTip(event.detail.tip, 3200);
     };
 
     const onPointerOver = (event) => {
       if (event.target.closest?.(".hire-cta, .btn-primary")) {
         triggerState("excited", 0, "bounce");
-        showTip("Ready when you are!", 2800);
+        showTip("Let's build together.", 2500);
       } else if (event.target.closest?.(".project-row")) {
         triggerState("curious", 0);
       }
@@ -252,8 +264,8 @@ export default function Mascot() {
         lastSection = id;
         const guide = SECTION_GUIDE[id];
         if (guide) {
-          triggerState(guide.state, 2400);
-          showTip(guide.tip, 4000);
+          triggerState(guide.state, 2200);
+          showTip(guide.tip, 3600);
         }
       },
       { threshold: 0.3 }
@@ -328,7 +340,6 @@ export default function Mascot() {
     };
   }, [assistantOpen]);
 
-  // Dragging handlers so user can freely move the floating mascot around the screen
   const handleButtonPointerDown = (e) => {
     if (e.button !== 0) return;
     dragRef.current = {
@@ -352,11 +363,11 @@ export default function Mascot() {
       avatarRef.current?.setState("dragging");
     }
     if (dragRef.current.moved) {
-      const maxLeft = -(window.innerWidth - 140);
-      const maxTop = -(window.innerHeight - 140);
+      const maxLeft = -(window.innerWidth - 96);
+      const maxTop = -(window.innerHeight - 96);
       setOffset({
-        x: clamp(dragRef.current.baseX + dx, maxLeft, 16),
-        y: clamp(dragRef.current.baseY + dy, maxTop, 16),
+        x: clamp(dragRef.current.baseX + dx, maxLeft, 12),
+        y: clamp(dragRef.current.baseY + dy, maxTop, 12),
       });
     }
   };
@@ -384,7 +395,7 @@ export default function Mascot() {
       if (!assistantOpen) {
         window.setTimeout(() => {
           avatarRef.current?.setState("listening");
-        }, 1400);
+        }, 1200);
       }
     }
     setTip("");
@@ -408,7 +419,7 @@ export default function Mascot() {
       window.setTimeout(() => {
         avatarRef.current?.setState(prompt.state);
         avatarRef.current?.poke(prompt.poke);
-      }, 260);
+      }, 240);
     }
   };
 
@@ -419,7 +430,6 @@ export default function Mascot() {
 
   return (
     <div
-      ref={companionRef}
       className={`bit-companion${assistantOpen ? " is-open" : ""}${dragging ? " is-dragging" : ""}`}
       style={{ transform: `translate3d(${offset.x}px, ${offset.y}px, 0)` }}
     >
@@ -431,8 +441,8 @@ export default function Mascot() {
         >
           <header className="bit-assistant-head">
             <span className="bit-assistant-title">
-              <Sparkles size={13} aria-hidden="true" />
-              {`${selectedEntry.label.toUpperCase()} // ASSISTANT`}
+              <span className="bit-assistant-dot" aria-hidden="true" />
+              {`${selectedEntry.label.toUpperCase()} · ASSISTANT`}
             </span>
             <span className="bit-assistant-state">{liveState}</span>
             <button
@@ -441,12 +451,12 @@ export default function Mascot() {
               onClick={() => setAssistantOpen(false)}
               aria-label="Close assistant"
             >
-              <X size={15} />
+              <X size={14} />
             </button>
           </header>
 
-          <div className="bit-character-switcher" role="group" aria-label="Choose mascot character">
-            {AVATAR_CHARACTERS.map((item) => (
+          <div className="bit-character-switcher" role="group" aria-label="Choose mascot chassis">
+            {characters.map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -522,12 +532,12 @@ export default function Mascot() {
         onPointerCancel={handleButtonPointerUp}
         onClick={handleMascotClick}
       >
+        <span className="bit-dock-frame" aria-hidden="true" />
         <span ref={stageRef} className="bit-float-stage">
           <span className="bit-float-bob">
             <span ref={hostRef} className="bit-avatar-host" />
           </span>
         </span>
-        <span className="bit-ground-shadow" aria-hidden="true" />
       </button>
     </div>
   );
