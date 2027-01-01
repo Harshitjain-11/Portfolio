@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
+import { ArrowUpRight, Download, Github, Linkedin, Mail } from "lucide-react";
 import { IDENTITY, SOCIAL_LINKS } from "./portfolioData.js";
+import SectionMark from "./SectionMark.jsx";
 
 const EMPTY = { name: "", email: "", subject: "", message: "" };
 
@@ -35,7 +36,7 @@ export default function ContactSection() {
 
   return (
     <section className="contact-section wrap" id="contact" aria-labelledby="contact-heading">
-      <div className="contact-heading-block"><p className="section-label">CONTACT</p><h2 id="contact-heading" data-scramble>Have a problem to solve?</h2><p>Tell me what you are building. I aim to reply within two working days.</p></div>
+      <div className="contact-heading-block"><p className="section-label">CONTACT <SectionMark type="contact" /></p><h2 id="contact-heading" data-reveal>Have a problem to solve?</h2><p>Tell me what you are building. I aim to reply within two working days.</p></div>
       <div className="contact-layout">
         <form className="contact-form" onSubmit={submit} noValidate>
           { [["name", "Name", "text"], ["email", "Email", "email"], ["subject", "Subject", "text"]].map(([name, label, type]) => (
@@ -49,7 +50,7 @@ export default function ContactSection() {
           <a href={"mailto:" + SOCIAL_LINKS.email}><Mail size={18} /><span><small>Email</small>{SOCIAL_LINKS.email}</span><ArrowUpRight size={15} /></a>
           <a href={SOCIAL_LINKS.github} target="_blank" rel="noreferrer"><Github size={18} /><span><small>GitHub</small>Harshitjain-11</span><ArrowUpRight size={15} /></a>
           <a href={SOCIAL_LINKS.linkedin} target="_blank" rel="noreferrer"><Linkedin size={18} /><span><small>LinkedIn</small>Harshit Jain</span><ArrowUpRight size={15} /></a>
-          <a href={IDENTITY.resumeUrl} download><span><small>Resume</small>Download PDF</span><ArrowUpRight size={15} /></a>
+          <a href={IDENTITY.resumeUrl} download><Download size={18} /><span><small>Resume</small>Download PDF</span><ArrowUpRight size={15} /></a>
         </aside>
       </div>
     </section>

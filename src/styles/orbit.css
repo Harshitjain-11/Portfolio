@@ -1,0 +1,28 @@
+.stack-stage {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 6rem);
+}
+.orbit-frame { position: relative; width: min(100%, 31rem); justify-self: center; }
+.orbit-sphere { width: 100%; height: auto; display: block; fill: var(--text-primary); }
+.orbit-sphere .sphere-grid { stroke: var(--border-hover); fill: none; stroke-width: 1; }
+.orbit-sphere use { pointer-events: none; }
+.orbit-sphere [data-brand]:hover use { fill: var(--accent); }
+.orbit-sphere text { fill: var(--accent); font: 500 12px var(--font-mono); paint-order: stroke; stroke: var(--bg-primary); stroke-width: 6; }
+.orbit-control { position: absolute; bottom: 0; right: 0; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border-hover); }
+.orbit-control:hover { color: var(--accent); }
+.stack-stage .stack-row { grid-template-columns: minmax(7rem, .44fr) 1fr; gap: 1.2rem; align-items: baseline; }
+.stack-stage .stack-row p { font-size: var(--type-sm); line-height: 1.65; }
+.brand-track, .brand-track > div, .brand-track span { display: flex; align-items: center; width: max-content; }
+.brand-track span { gap: .65rem; padding: 1.25rem 1.5rem; font: 500 var(--type-sm) var(--font-body); color: var(--text-secondary); }
+.brand-track svg { fill: currentColor; }
+@media (max-width: 940px) {
+  .stack-stage { grid-template-columns: minmax(0,1fr); }
+  .orbit-frame { max-width: 21rem; }
+}
+@media (max-width: 540px) {
+  .stack-stage .stack-row { grid-template-columns: 1fr; gap: .3rem; }
+  .stack-stage .stack-row p { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .orbit-control, .tech-marquee { display: none; } }

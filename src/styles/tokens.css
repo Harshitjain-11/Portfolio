@@ -55,6 +55,8 @@
   --bg-secondary: #101316;
   --surface: #14171A;
   --surface-elevated: #191D20;
+  --portrait-light: rgb(189 153 131 / 22%);
+  --portrait-shadow: 0 0 1.6rem rgb(236 226 212 / 13%);
   --text-primary: #E9E6DF;
   --text-secondary: #B4B5B2;
   --text-muted: #8A8F94;
@@ -80,6 +82,8 @@
   --bg-secondary: #E5E0D4;
   --surface: #F6F3EA;
   --surface-elevated: #FBF9F3;
+  --portrait-light: rgb(255 253 246 / 88%);
+  --portrait-shadow: 0 .9rem 1.25rem rgb(69 54 36 / 13%);
   --text-primary: #14120E;
   --text-secondary: #49463E;
   --text-muted: #6B665B;
@@ -108,6 +112,4 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  scroll-behavior: smooth;
-  scroll-padding-top: 100px;
 }

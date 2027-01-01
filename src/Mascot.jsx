@@ -5,15 +5,16 @@ import { getThemedCharacters } from "./avatarCharacters.js";
 import { IDENTITY, PROJECTS, SKILLS } from "./portfolioData.js";
 
 const SECTION_GUIDE = {
-  top: { state: "idle", tip: "Click for tour · Drag to move" },
-  projects: { state: "curious", tip: "Open any project for case study" },
-  services: { state: "coding", tip: "Scoped builds with clear delivery" },
-  stack: { state: "computing", tip: "Tools shipped in production" },
-  about: { state: "proud", tip: "Gwalior, IN · Applied AI + Web" },
-  credentials: { state: "searching", tip: "Click any row to view scan" },
-  contact: { state: "happy", tip: "Ready for new projects & roles" },
+  top: { state: "waking", title: "Meet Harshit", rise: 0 },
+  projects: { state: "curious", title: "Selected work", rise: 18 },
+  services: { state: "coding", title: "Services", rise: 7 },
+  stack: { state: "computing", title: "Tech stack", rise: 23 },
+  about: { state: "proud", title: "About Harshit", rise: 12 },
+  credentials: { state: "searching", title: "Badges & training", rise: 21 },
+  contact: { state: "happy", title: "Get in touch", rise: 8 },
 };
 
+const campus = PROJECTS.find(project => project.id === "campusassist");
 const QUICK_PROMPTS = [
   {
     id: "work",
@@ -26,13 +27,12 @@ const QUICK_PROMPTS = [
   },
   {
     id: "ai",
-    label: "Live AI demo",
+    label: "Chatbot demo",
     state: "excited",
     poke: "bounce",
-    answer: `${PROJECTS[1].name} is live on Railway — an NLP college-enquiry assistant using TF-IDF cosine similarity, NLTK entity extraction, and a structured knowledge base.`,
-    href: PROJECTS[1].live,
-    external: true,
-    cta: "Open live app",
+    answer: "See CampusAssist answer admissions questions in the original recording. The case study explains how it matches questions and handles follow-ups.",
+    href: "#case/" + campus.id,
+    cta: "Watch CampusAssist",
   },
   {
     id: "stack",
@@ -70,11 +70,14 @@ function getCurrentTheme() {
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
-export default function Mascot() {
+export default function Mascot({ section }) {
+  const guide = SECTION_GUIDE[section] ?? SECTION_GUIDE.top;
   const hostRef = useRef(null);
   const stageRef = useRef(null);
   const avatarRef = useRef(null);
+  const buttonRef = useRef(null);
   const tipMutedRef = useRef(false);
+  const previousTheme = useRef(null);
   const idleStateRef = useRef("idle");
   const dragRef = useRef({ active: false, moved: false, startX: 0, startY: 0, baseX: 0, baseY: 0 });
 
@@ -119,6 +122,7 @@ export default function Mascot() {
       character: selectedEntry.character,
       state: reduced ? "idle" : "waking",
       followPointer: false,
+      paused: reduced,
       size: "100%",
       ariaLabel: `${selectedEntry.label}, Harshit's floating portfolio assistant`,
       onStateChange: (next) => {
@@ -153,11 +157,13 @@ export default function Mascot() {
       const vh = Math.max(1, window.innerHeight);
       targetX = clamp((e.clientX / vw) * 2 - 1, -1, 1);
       targetY = clamp(-((e.clientY / vh) * 2 - 1), -1, 1);
+      if (!raf) raf = requestAnimationFrame(tick);
     };
 
     const onPointerLeave = () => {
       targetX = 0;
       targetY = 0;
+      if (!raf) raf = requestAnimationFrame(tick);
     };
 
     const tick = () => {
@@ -169,7 +175,7 @@ export default function Mascot() {
         stageRef.current.style.setProperty("--bit-my", `${(-curY * 3.5).toFixed(2)}px`);
         stageRef.current.style.setProperty("--bit-tilt", `${(curX * 3.5).toFixed(2)}deg`);
       }
-      raf = requestAnimationFrame(tick);
+      raf = Math.abs(curX - targetX) + Math.abs(curY - targetY) > .002 ? requestAnimationFrame(tick) : 0;
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -219,14 +225,9 @@ export default function Mascot() {
       }
     };
 
-    const welcomeTimer = window.setTimeout(() => {
-      if (alive) showTip(SECTION_GUIDE.top.tip, 4000);
-    }, 1000);
-
     const onTheme = () => {
       const dark = getCurrentTheme() === "dark";
       triggerState(dark ? "drowsy" : "happy", 1600, "nod");
-      showTip(dark ? "Dark mode active." : "Paper mode active.", 2400);
     };
 
     const onMood = (event) => {
@@ -238,6 +239,7 @@ export default function Mascot() {
 
     const onPointerOver = (event) => {
       if (event.target.closest?.(".hire-cta, .btn-primary")) {
+        if (event.relatedTarget?.closest?.(".hire-cta, .btn-primary")) return;
         triggerState("excited", 0, "bounce");
         showTip("Let's build together.", 2500);
       } else if (event.target.closest?.(".project-row")) {
@@ -251,30 +253,6 @@ export default function Mascot() {
         triggerState("idle");
       }
     };
-
-    let lastSection = "top";
-    const sectionObserver = new IntersectionObserver(
-      (entries) => {
-        const top = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (!top) return;
-        const id = top.target.id;
-        if (id === lastSection) return;
-        lastSection = id;
-        const guide = SECTION_GUIDE[id];
-        if (guide) {
-          triggerState(guide.state, 2200);
-          showTip(guide.tip, 3600);
-        }
-      },
-      { threshold: 0.3 }
-    );
-
-    Object.keys(SECTION_GUIDE).forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) sectionObserver.observe(el);
-    });
 
     const resetIdle = () => {
       window.clearTimeout(drowsyTimer);
@@ -290,7 +268,13 @@ export default function Mascot() {
       }, 30000);
     };
 
-    document.addEventListener("portfolio-theme-change", onTheme);
+    resetIdle();
+    // Theme changes recreate the avatar. React to the new character after mounting.
+    if (previousTheme.current && previousTheme.current !== theme) {
+      onTheme();
+      showTip(getCurrentTheme() === "dark" ? "Ink theme" : "Paper theme", 1800);
+    }
+    previousTheme.current = theme;
     window.addEventListener("bit:mood", onMood);
     document.addEventListener("pointerover", onPointerOver);
     document.addEventListener("pointerout", onPointerOut);
@@ -299,17 +283,13 @@ export default function Mascot() {
     ["pointermove", "keydown", "wheel", "touchstart"].forEach((type) =>
       window.addEventListener(type, resetIdle, { passive: true })
     );
-    resetIdle();
-
     return () => {
       alive = false;
-      window.clearTimeout(welcomeTimer);
       window.clearTimeout(revertTimer);
       window.clearTimeout(tipTimer);
       window.clearTimeout(drowsyTimer);
       window.clearTimeout(sleepTimer);
-      sectionObserver.disconnect();
-      document.removeEventListener("portfolio-theme-change", onTheme);
+
       window.removeEventListener("bit:mood", onMood);
       document.removeEventListener("pointerover", onPointerOver);
       document.removeEventListener("pointerout", onPointerOut);
@@ -319,13 +299,28 @@ export default function Mascot() {
         window.removeEventListener(type, resetIdle)
       );
     };
-  }, [reduced, selectedEntry]);
+  }, [reduced, selectedEntry, theme]);
+
+  // Follow the same section as the navigation. Short labels never queue up.
+  useEffect(() => {
+    if (reduced || assistantOpen || dragging) return;
+    window.dispatchEvent(new CustomEvent("bit:mood", {
+      detail: { mood: guide.state, duration: 1800, tip: guide.title, bounce: section !== "top" },
+    }));
+  }, [section, guide, reduced, assistantOpen, dragging]);
+
+  useEffect(() => {
+    const reset = () => setOffset({ x: 0, y: 0 });
+    window.addEventListener("resize", reset);
+    return () => window.removeEventListener("resize", reset);
+  }, []);
 
   // Close floating assistant on Escape or outside click
   useEffect(() => {
     if (!assistantOpen) return undefined;
+    document.querySelector(".bit-assistant-close")?.focus({ preventScroll: true });
     const onKeyDown = (e) => {
-      if (e.key === "Escape") setAssistantOpen(false);
+      if (e.key === "Escape") { setAssistantOpen(false); buttonRef.current?.focus(); }
     };
     const onPointerDown = (e) => {
       if (!e.target.closest?.(".bit-companion")) {
@@ -341,14 +336,15 @@ export default function Mascot() {
   }, [assistantOpen]);
 
   const handleButtonPointerDown = (e) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || assistantOpen) return;
+    const rect = e.currentTarget.getBoundingClientRect();
     dragRef.current = {
       active: true,
       moved: false,
       startX: e.clientX,
       startY: e.clientY,
-      baseX: offset.x,
-      baseY: offset.y,
+      baseX: rect.right + (window.innerWidth <= 768 ? 8 : 5) - document.documentElement.clientWidth,
+      baseY: rect.bottom + (window.innerWidth <= 768 ? 12 : 14) - window.innerHeight,
     };
     e.currentTarget.setPointerCapture?.(e.pointerId);
   };
@@ -360,14 +356,15 @@ export default function Mascot() {
     if (!dragRef.current.moved && Math.hypot(dx, dy) > 6) {
       dragRef.current.moved = true;
       setDragging(true);
-      avatarRef.current?.setState("dragging");
+      if (!reduced) avatarRef.current?.setState("dragging");
     }
     if (dragRef.current.moved) {
-      const maxLeft = -(window.innerWidth - 96);
-      const maxTop = -(window.innerHeight - 96);
+      const maxLeft = -(document.documentElement.clientWidth - 86);
+      const maxTop = -(window.innerHeight - 92);
       setOffset({
-        x: clamp(dragRef.current.baseX + dx, maxLeft, 12),
-        y: clamp(dragRef.current.baseY + dy, maxTop, 12),
+        manual: true,
+        x: clamp(dragRef.current.baseX + dx, maxLeft, 0),
+        y: clamp(dragRef.current.baseY + dy, maxTop, 0),
       });
     }
   };
@@ -378,8 +375,7 @@ export default function Mascot() {
     dragRef.current.active = false;
     if (wasMoved) {
       setDragging(false);
-      avatarRef.current?.setState("idle");
-      avatarRef.current?.poke("bounce");
+      if (!reduced) { avatarRef.current?.setState("idle"); avatarRef.current?.poke("bounce"); }
     }
   };
 
@@ -399,6 +395,7 @@ export default function Mascot() {
       }
     }
     setTip("");
+    setOffset({ x: 0, y: 0 });
     setAssistantOpen((open) => !open);
   };
 
@@ -431,10 +428,11 @@ export default function Mascot() {
   return (
     <div
       className={`bit-companion${assistantOpen ? " is-open" : ""}${dragging ? " is-dragging" : ""}`}
-      style={{ transform: `translate3d(${offset.x}px, ${offset.y}px, 0)` }}
+      style={{ "--bit-rise": `-${guide.rise}svh`, transform: offset.manual ? `translate3d(${offset.x}px, ${offset.y}px, 0)` : undefined }}
+      data-manual={offset.manual || undefined}
     >
       {assistantOpen && (
-        <section
+        <section data-lenis-prevent=""
           className="bit-assistant-panel"
           role="dialog"
           aria-label={`${selectedEntry.label} floating portfolio assistant`}
@@ -448,7 +446,7 @@ export default function Mascot() {
             <button
               type="button"
               className="bit-assistant-close"
-              onClick={() => setAssistantOpen(false)}
+              onClick={() => { setAssistantOpen(false); buttonRef.current?.focus(); }}
               aria-label="Close assistant"
             >
               <X size={14} />
@@ -507,8 +505,8 @@ export default function Mascot() {
         </section>
       )}
 
-      {!reduced && tip && !assistantOpen && !dragging && (
-        <div className="bit-bubble" role="status" aria-live="polite">
+      {!reduced && tip && !assistantOpen && !dragging && !offset.manual && (
+        <div key={tip} className="bit-bubble">
           <span>{tip}</span>
           <button
             type="button"
@@ -522,6 +520,7 @@ export default function Mascot() {
       )}
 
       <button
+        ref={buttonRef}
         className={`bit-mascot bit-mascot--${reduced ? "idle" : liveState}`}
         type="button"
         aria-label={`${selectedEntry.label} floating assistant (${liveState}). Drag to move or click to open`}

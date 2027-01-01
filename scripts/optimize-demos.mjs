@@ -22,9 +22,19 @@ function inputFor(name) {
   return path.parse(name).name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
+// Validate names before writing anything. Two edits of the same demo must
+// never silently overwrite each other based on directory ordering.
+const sources = new Map();
 for (const name of inputs) {
-  const input = path.join(inputDir, name);
   const base = inputFor(name);
+  if (sources.has(base)) {
+    throw new Error(`Both ${sources.get(base)} and ${name} map to ${base}. Move alternate cuts into demos-raw/archive/.`);
+  }
+  sources.set(base, name);
+}
+
+for (const [base, name] of sources) {
+  const input = path.join(inputDir, name);
   const scale = "scale='min(1280,iw)':-2:flags=lanczos";
   run(["-ss", "1", "-i", input, "-frames:v", "1", "-vf", scale, "-q:v", "82", path.join(outputDir, `${base}.webp`)]);
 

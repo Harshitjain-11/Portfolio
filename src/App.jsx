@@ -1,31 +1,35 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowDown, ArrowUpRight, Github, Linkedin, Download, Moon, Sun, Menu, X
 } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Flip } from "gsap/Flip";
 import Lenis from "lenis";
 import IntroSequence from "./IntroSequence.jsx";
-import AsciiPortrait from "./AsciiPortrait.jsx";
-import Mascot from "./Mascot.jsx";
-import ProjectCaseStudy from "./ProjectCaseStudy.jsx";
-import DemoVideo from "./DemoVideo.jsx";
+import SectionMark from "./SectionMark.jsx";
+import HeroPortrait from "./HeroPortrait.jsx";
+import TechOrbit from "./TechOrbit.jsx";
+import ProjectList from "./ProjectRow.jsx";
+import Credentials from "./Credentials.jsx";
 import ContactSection from "./ContactSection.jsx";
 import FooterSection from "./FooterSection.jsx";
 import { gsapDuration, gsapEase } from "./motion/tokens.js";
 import {
-  IDENTITY, SOCIAL_LINKS, PROJECTS, SKILLS, CREDENTIALS,
+  IDENTITY, SOCIAL_LINKS, PROJECTS,
   NAV_ITEMS
 } from "./portfolioData.js";
 
+const ProjectCaseStudy = lazy(() => import("./ProjectCaseStudy.jsx"));
+const Mascot = lazy(() => import("./Mascot.jsx"));
+
 // ── Utility Components ───────────────────────────────────────────
 
-function SectionLabel({ children }) {
+function SectionLabel({ children, type }) {
   return (
     <p className="section-label" data-reveal>
       <span className="section-label-dot" />
       {children}
+      <SectionMark type={type} />
     </p>
   );
 }
@@ -39,6 +43,21 @@ function getSavedTheme() {
 function Navigation({ activeSection, scrolled }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [theme, setTheme] = useState(getSavedTheme);
+  const toggle = useRef(null);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const close = (event) => {
+      if (event.key === "Escape") { setMobileOpen(false); toggle.current?.focus(); }
+    };
+    const desktop = window.matchMedia("(min-width: 769px)");
+    const hide = () => setMobileOpen(false);
+    desktop.addEventListener("change", hide);
+    document.addEventListener("keydown", close);
+    return () => {
+      desktop.removeEventListener("change", hide);
+      document.removeEventListener("keydown", close);
+    };
+  }, [mobileOpen]);
 
   useLayoutEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -73,11 +92,12 @@ function Navigation({ activeSection, scrolled }) {
           HJ<span>.</span>
         </a>
 
-        <nav className={`main-nav ${mobileOpen ? "is-open" : ""}`} aria-label="Main navigation">
+        <nav className={`main-nav ${mobileOpen ? "is-open" : ""}`} aria-label="Main navigation" data-lenis-prevent={mobileOpen ? "" : undefined}>
           {NAV_ITEMS.map((item) => (
             <a
               key={item.href}
               href={item.href}
+              aria-current={activeSection === item.href.slice(1) ? "location" : undefined}
               className={activeSection === item.href.slice(1) ? "is-active" : ""}
               onPointerMove={(event) => {
                 const bounds = event.currentTarget.getBoundingClientRect();
@@ -108,7 +128,7 @@ function Navigation({ activeSection, scrolled }) {
           <button className="theme-toggle" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} aria-pressed={theme === "light"}>
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-          <button className="mobile-menu-btn" onClick={() => setMobileOpen(!mobileOpen)} aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen}>
+          <button ref={toggle} className="mobile-menu-btn" onClick={() => setMobileOpen(!mobileOpen)} aria-label={mobileOpen ? "Close menu" : "Open menu"} aria-expanded={mobileOpen}>
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
@@ -120,18 +140,19 @@ function Navigation({ activeSection, scrolled }) {
 
 // ── Hero Section ─────────────────────────────────────────────────
 
-function HeroSection() {
+function HeroSection({ introActive }) {
   return (
     <section className="hero wrap" id="top">
       <div className="hero-content">
         <div className="hero-copy">
-          <h1 data-reveal><span>AI chatbots, RAG &amp;</span><span>full-stack products</span><span className="hero-h1-tail">built to ship.</span></h1>
+          <p className="hero-kicker"><span className="section-label-dot" /> HARSHIT JAIN / AI &amp; FULL-STACK ENGINEER</p>
+          <h1 data-reveal><span>AI chatbots, RAG &amp; </span><span>full-stack products </span><span className="hero-h1-tail">built to ship.</span></h1>
 
           <p className="hero-description" data-reveal>
             {IDENTITY.heroDescription}
           </p>
 
-          <p className="hero-proof" data-reveal>CampusAssist on Railway. DINEaus: ordering, booking and AI chat.</p>
+          <p className="hero-proof" data-reveal>Based in {IDENTITY.location}.</p>
 
           <div className="hero-ctas" data-reveal>
             <a className="btn-primary hire-cta" href="#contact">
@@ -149,10 +170,10 @@ function HeroSection() {
           </div>
         </div>
 
-        <div className="hero-visual"><AsciiPortrait /></div>
+        <div className="hero-visual"><HeroPortrait introActive={introActive} /></div>
       </div>
 
-      <a className="scroll-indicator" href="#about" data-reveal>
+      <a className="scroll-indicator" href="#projects" data-reveal>
         <span>SCROLL TO EXPLORE</span>
         <ArrowDown size={14} />
       </a>
@@ -165,8 +186,8 @@ function HeroSection() {
 function AboutSection() {
   return (
     <section className="about-section wrap" id="about">
-      <SectionLabel>ABOUT</SectionLabel>
-      <div className="about-editorial"><h2 data-reveal data-scramble>Useful software starts with a clear problem.</h2>
+      <SectionLabel type="about">ABOUT</SectionLabel>
+      <div className="about-editorial"><h2 data-reveal>Useful software starts with a clear problem.</h2>
         <div className="about-copy">
           <p>I&apos;m Harshit, a developer in Gwalior, India. I build practical AI features and full-stack products around them.</p>
           <p>My recent work spans an NLP enquiry assistant, a restaurant ordering and booking product, and a Flask/OpenCV vision tool.</p>
@@ -179,76 +200,49 @@ function AboutSection() {
 }
 
 function SkillsSection() {
-  return <section className="skills-section wrap" id="stack"><SectionLabel>STACK</SectionLabel>
-    <div className="skills-header"><h2 data-reveal data-scramble>Tools used in shipped work.</h2><p data-reveal>A grouped working stack, without ratings or proficiency bars.</p></div>
-    <div className="stack-list">{Object.values(SKILLS).map((group) => <div className="stack-row" key={group.title}><h3>{group.title}</h3><p>{group.items.join(" · ")}</p></div>)}</div>
-    <TechMarquee />
+  return <section className="skills-section wrap" id="stack"><SectionLabel type="stack">STACK</SectionLabel>
+    <div className="skills-header"><h2 data-reveal>Tools behind the work.</h2></div>
+    <TechOrbit />
   </section>;
 }
 
-function TechMarquee() {
-  const track = useRef(null);
-  useEffect(() => {
-    if (!track.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    let previous = window.scrollY;
-    const update = () => {
-      const next = window.scrollY;
-      const velocity = Math.min(8, Math.abs(next - previous));
-      track.current?.style.setProperty("--marquee-duration", `${Math.max(10, 34 - velocity * 2)}s`);
-      track.current?.style.setProperty("--marquee-direction", next >= previous ? "normal" : "reverse");
-      previous = next;
-    };
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
-  const tools = Object.values(SKILLS).flatMap((group) => group.items);
-  return <div className="tech-marquee" aria-label="Technology used in projects"><div ref={track} className="tech-marquee-track">{[...tools, ...tools].map((tool, index) => <span key={`${tool}-${index}`}>{tool}</span>)}</div></div>;
-}
-
-function ContextCursor() {
-  const cursor = useRef(null);
-  useEffect(() => {
-    const node = cursor.current;
-    if (!node || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return undefined;
-    const x = gsap.quickTo(node, "x", { duration: 0.18, ease: "power3" });
-    const y = gsap.quickTo(node, "y", { duration: 0.18, ease: "power3" });
-    const move = (event) => { x(event.clientX); y(event.clientY); };
-    const over = (event) => {
-      const target = event.target.closest?.("[data-cursor-label]");
-      node.textContent = target?.dataset.cursorLabel || "";
-      node.classList.toggle("is-active", Boolean(target));
-    };
-    window.addEventListener("pointermove", move, { passive: true });
-    document.addEventListener("pointerover", over);
-    return () => { window.removeEventListener("pointermove", move); document.removeEventListener("pointerover", over); };
-  }, []);
-  return <div ref={cursor} className="context-cursor" aria-hidden="true" />;
-}
-
 function ProjectsSection() {
-  const [selectedProject, setSelectedProject] = useState(null);
-  const closeCaseStudy = React.useCallback(() => {
-    if (!selectedProject) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const state = reduced ? null : Flip.getState('[data-flip-id="project-' + selectedProject.id + '"]');
-    const projectId = selectedProject.id;
-    setSelectedProject(null);
-    requestAnimationFrame(() => document.querySelector('[data-project-id="' + projectId + '"]')?.focus());
-    if (state) requestAnimationFrame(() => Flip.from(state, { duration: gsapDuration.sharedLayout, ease: gsapEase.editorial, absolute: true }));
-  }, [selectedProject]);
-  const openProject = (project) => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const state = reduced ? null : Flip.getState('[data-project-id="' + project.id + '"]');
-    setSelectedProject(project);
-    if (state) requestAnimationFrame(() => Flip.from(state, { duration: gsapDuration.sharedLayout, ease: gsapEase.editorial, absolute: true }));
+  const projectFromHash = () => {
+    const id = window.location.hash.match(/^#case\/([a-z0-9-]+)$/)?.[1];
+    return PROJECTS.find((project) => project.id === id) || null;
   };
-  return <section className="projects-section wrap" id="projects"><SectionLabel>{`SELECTED WORK / ${String(PROJECTS.length).padStart(2, "0")}`}</SectionLabel>
-    <div className="projects-header"><h2 data-reveal data-scramble>Three projects. Three problems worth solving.</h2><p data-reveal>Open a case study for the problem, implementation, stack, and current outcome.</p></div>
-    {!selectedProject && <div className="project-list" data-reveal>{PROJECTS.map((project) => <button className="project-row" data-cursor-label="View" type="button" key={project.id} data-project-id={project.id} data-flip-id={'project-' + project.id} onClick={() => openProject(project)}>
-      <span className="project-row-number">{project.number}</span><span className="project-row-main"><strong>{project.name}</strong><small>{project.subtitle}</small></span><span className="project-row-type">{project.category}</span><ArrowUpRight size={18} aria-hidden="true" />
-      {project.demo && <DemoVideo project={project} preview />}
-    </button>)}</div>}
-    {selectedProject && <ProjectCaseStudy project={selectedProject} onClose={closeCaseStudy} />}
+  const [selectedProject, setSelectedProject] = useState(projectFromHash);
+  useEffect(() => {
+    const sync = () => setSelectedProject(projectFromHash());
+    window.addEventListener("popstate", sync);
+    window.addEventListener("hashchange", sync);
+    return () => {
+      window.removeEventListener("popstate", sync);
+      window.removeEventListener("hashchange", sync);
+    };
+  }, []);
+  function closeCaseStudy() {
+    if (window.history.state?.portfolioCase) window.history.back();
+    else {
+      window.history.replaceState(null, "", "#projects");
+      setSelectedProject(null);
+      requestAnimationFrame(() => {
+        const row = document.querySelector('[data-project-id="' + selectedProject.id + '"]');
+        row?.scrollIntoView({ block: "center" });
+        row?.focus({ preventScroll: true });
+      });
+    }
+  }
+  function openProject(project) {
+    window.history.pushState({ portfolioCase: true }, "", `#case/${project.id}`);
+    setSelectedProject(project);
+  }
+  return <section className="projects-section wrap" id="projects"><SectionLabel type="projects">{`SELECTED WORK / ${String(PROJECTS.length).padStart(2, "0")}`}</SectionLabel>
+    <div className="projects-header"><h2 data-reveal>Selected systems.</h2><p data-reveal>Explore the demos, architecture and decisions behind each project.</p></div>
+    <ProjectList projects={PROJECTS} onOpen={openProject} disabled={Boolean(selectedProject)} />
+    {selectedProject && <Suspense fallback={<div className="case-loading" role="status">Opening case study…</div>}>
+      <ProjectCaseStudy key={selectedProject.id} project={selectedProject} onClose={closeCaseStudy} />
+    </Suspense>}
   </section>;
 }
 
@@ -265,25 +259,25 @@ function ServicesSection() {
   useLayoutEffect(() => {
     const viewport = processViewport.current;
     const track = processTrack.current;
-    if (!viewport || !track || window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia("(max-width: 768px)").matches) return undefined;
+    if (!viewport || !track) return undefined;
     gsap.registerPlugin(ScrollTrigger);
-    const tween = gsap.to(track, {
-      x: () => Math.min(0, viewport.clientWidth - track.scrollWidth),
-      ease: "none",
-      scrollTrigger: {
-        trigger: viewport,
-        start: "top top+=96",
-        end: () => "+=" + Math.max(0, track.scrollWidth - viewport.clientWidth),
-        pin: true,
-        scrub: gsapDuration.processScrub,
-        invalidateOnRefresh: true,
-      },
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 769px) and (prefers-reduced-motion: no-preference)", () => {
+      gsap.to(track, {
+        x: () => Math.min(0, viewport.clientWidth - track.scrollWidth),
+        ease: "none",
+        scrollTrigger: {
+          trigger: viewport, start: "top top+=96",
+          end: () => "+=" + Math.max(1, track.scrollWidth - viewport.clientWidth),
+          pin: true, scrub: gsapDuration.processScrub, invalidateOnRefresh: true,
+        },
+      });
     });
-    return () => { tween.scrollTrigger?.kill(); tween.kill(); };
+    return () => mm.revert();
   }, []);
 
-  return <section className="services-section wrap" id="services"><SectionLabel>SERVICES / FREELANCE</SectionLabel>
-    <div className="services-heading"><h2 data-reveal data-scramble>Small, clear engagements.</h2><p data-reveal>Every build starts with a short scope, clear milestones, and a written estimate.</p></div>
+  return <section className="services-section wrap" id="services"><SectionLabel type="services">SERVICES / FREELANCE</SectionLabel>
+    <div className="services-heading"><h2 data-reveal>Small, clear engagements.</h2><p data-reveal>Every build starts with a short scope, clear milestones, and a written estimate.</p></div>
     <div className="service-list">{offers.map((offer, index) => <article className="service-row" key={offer.title}><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{offer.title}</h3><p>{offer.detail}</p></div></article>)}</div>
     <div className="process-pin" ref={processViewport} aria-label="Four-step delivery process"><div className="process-strip" ref={processTrack}>{steps.map((step, index) => <div className="process-step" key={step}><span>{String(index + 1).padStart(2, "0")}</span><strong>{step}</strong></div>)}</div></div>
     <a className="btn-primary" href="#contact">Start a project <ArrowUpRight size={16} /></a>
@@ -291,62 +285,20 @@ function ServicesSection() {
 }
 
 function CredentialsSection() {
-  const [certificate, setCertificate] = useState(null);
-  const [zoomed, setZoomed] = useState(false);
-  const lightboxRef = useRef(null);
-  const closeLightbox = () => setCertificate(null);
-  useEffect(() => {
-    if (!certificate) return undefined;
-    const certified = CREDENTIALS.items.filter((item) => item.certificate);
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") closeLightbox();
-      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
-        const index = certified.indexOf(certificate);
-        setCertificate(certified[(index + (event.key === "ArrowRight" ? 1 : -1) + certified.length) % certified.length]);
-      }
-      if (event.key === "Tab") {
-        const items = [...lightboxRef.current.querySelectorAll("button, a[href]")];
-        const first = items[0]; const last = items.at(-1);
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    lightboxRef.current?.querySelector(".certificate-lightbox-close")?.focus();
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [certificate]);
-
-  return <section className="credentials-section wrap" id="credentials"><SectionLabel>CREDENTIALS</SectionLabel>
-    <div className="credentials-header"><h2 data-reveal data-scramble>Credentials &amp; participation.</h2></div>
-    <ul className="credential-list">{CREDENTIALS.items.map((item) => <li key={item.title}>
-      <span className="credential-issuer">{item.issuer}</span>
-      <strong>{item.title}{item.label && <small className="credential-kind">{item.label}</small>}</strong>
-      <time>{item.date}</time>
-      <span className="credential-file">{item.certificate
-        ? <button type="button" data-cursor-label="Open" className="credential-open" onClick={() => { setZoomed(false); setCertificate(item); }}><img src={item.thumb} alt="" loading="lazy" width="120" height="80" />View certificate</button>
-        : null}</span>
-    </li>)}</ul>
-    <div className="hackathon-line"><strong>Hackathons</strong><span>{CREDENTIALS.hackathons.map((item) => `${item.name} (${item.date}, ${item.participation.toLowerCase()})`).join(" · ")}</span></div>
-    <a className="credentials-link" href={CREDENTIALS.fullListUrl || "#credentials"} onClick={CREDENTIALS.fullListUrl ? undefined : (event) => event.preventDefault()} aria-disabled={!CREDENTIALS.fullListUrl}>Full list on LinkedIn <span>{CREDENTIALS.fullListUrl || "TODO — LinkedIn URL"}</span> <ArrowUpRight size={13} /></a>
-    {certificate && <div className="certificate-lightbox" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeLightbox(); }}>
-      <section ref={lightboxRef} className="certificate-lightbox-panel" role="dialog" aria-modal="true" aria-label={`${certificate.title} certificate`}>
-        <button type="button" className="certificate-lightbox-close" onClick={closeLightbox} aria-label="Close certificate">Close <X size={16} /></button>
-        <button type="button" className="certificate-zoom" onClick={() => setZoomed((value) => !value)}>{zoomed ? "Fit" : "Zoom"}</button>
-        <button type="button" className="certificate-prev" onClick={() => { const list = CREDENTIALS.items.filter((item) => item.certificate); setCertificate(list[(list.indexOf(certificate) - 1 + list.length) % list.length]); }}>Previous</button>
-        <button type="button" className="certificate-next" onClick={() => { const list = CREDENTIALS.items.filter((item) => item.certificate); setCertificate(list[(list.indexOf(certificate) + 1) % list.length]); }}>Next</button>
-        <img className={zoomed ? "is-zoomed" : ""} src={certificate.certificate} alt={`${certificate.title} certificate from ${certificate.issuer}`} />
-        {certificate.certificate.toLowerCase().endsWith(".pdf") && <a href={certificate.certificate} target="_blank" rel="noreferrer">Open PDF</a>}
-      </section>
-    </div>}
+  return <section className="credentials-section wrap" id="credentials">
+    <SectionLabel type="credentials">CREDENTIALS</SectionLabel>
+    <div className="credentials-header"><h2 data-reveal>Badges &amp; training.</h2></div>
+    <Credentials />
   </section>;
 }
 
 export default function App() {
   const mainRef = useRef(null);
+  const [loadMascot, setLoadMascot] = useState(false);
   const [activeSection, setActiveSection] = useState("top");
   const [scrolled, setScrolled] = useState(false);
   const [introActive, setIntroActive] = useState(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    if (window.location.hash || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
     try { return window.sessionStorage.getItem("hj-intro-seen") !== "1"; } catch { return true; }
   });
 
@@ -356,13 +308,20 @@ export default function App() {
   }
 
   useEffect(() => {
+    const timer = window.setTimeout(() => setLoadMascot(true), 1800);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const lenis = new Lenis({ autoRaf: false, smoothWheel: true });
-    const tick = (time) => { lenis.raf(time * 1000); ScrollTrigger.update(); };
+    const lenis = new Lenis({ autoRaf: false, smoothWheel: true, anchors: { immediate: true } });
+    if (document.querySelector("dialog[open]")) lenis.stop();
+    lenis.on("scroll", ScrollTrigger.update);
+    const tick = () => lenis.raf(performance.now());
     const stop = () => lenis.stop();
     const start = () => lenis.start();
     gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+
     window.addEventListener("portfolio-scroll-lock", stop);
     window.addEventListener("portfolio-scroll-unlock", start);
     return () => {
@@ -378,16 +337,11 @@ export default function App() {
     const sectionIds = ["top", "projects", "services", "stack", "about", "credentials", "contact"];
     const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
 
-    const observer = new IntersectionObserver((entries) => {
-      const current = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (current) setActiveSection(current.target.id);
-    }, { rootMargin: "-28% 0px -58% 0px", threshold: [0, 0.15, 0.35, 0.6] });
-
-    sections.forEach((section) => observer.observe(section));
-
     const updateScroll = () => {
+      // A single reading line keeps navigation and Bit in sync, even over pinned content.
+      const line = window.innerHeight * .36;
+      const current = sections.filter(section => section.getBoundingClientRect().top <= line).at(-1);
+      setActiveSection(current?.id || "top");
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
       const progress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
       document.documentElement.style.setProperty("--scroll-progress", progress);
@@ -399,7 +353,6 @@ export default function App() {
     window.addEventListener("resize", updateScroll);
 
     return () => {
-      observer.disconnect();
       window.removeEventListener("scroll", updateScroll);
       window.removeEventListener("resize", updateScroll);
     };
@@ -410,62 +363,42 @@ export default function App() {
     const root = mainRef.current;
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    gsap.registerPlugin(ScrollTrigger, Flip);
+    gsap.registerPlugin(ScrollTrigger);
     let refreshFrame = 0;
     let cleanupMagnet = () => {};
 
     const context = gsap.context(() => {
-      gsap.to(".ascii-portrait", {
-        "--photo-reveal": 1,
-        ease: "none",
-        scrollTrigger: { trigger: ".hero", start: "center top", end: "bottom top", scrub: true },
+      gsap.utils.toArray(".section-mark path").forEach((path) => {
+        gsap.fromTo(path, { strokeDashoffset: 1 }, {
+          strokeDashoffset: 0, ease: "none",
+          scrollTrigger: { trigger: path.closest("section"), start: "top 92%", end: "top 48%", scrub: true },
+        });
       });
       // Animate section headings
       const sectionTitles = gsap.utils.toArray("section:not(.hero) h2[data-reveal]");
       const titleSet = new Set(sectionTitles);
       sectionTitles.forEach((heading) => {
         gsap.fromTo(heading,
-          { autoAlpha: 0, y: 0, scale: 1, filter: "none", clipPath: "inset(0 0 100% 0)" },
+          { opacity: 1, y: 0, scale: 1, filter: "none", clipPath: "inset(0 0 100% 0)" },
           {
-            autoAlpha: 1, y: 0, scale: 1, filter: "none", clipPath: "inset(0 0 0% 0)",
-            duration: gsapDuration.heading, ease: gsapEase.editorial,
-            scrollTrigger: { trigger: heading, start: "top 82%", toggleActions: "play none none reverse", fastScrollEnd: true },
+            opacity: 1, y: 0, scale: 1, filter: "none", clipPath: "inset(0 0 0% 0)",
+            duration: gsapDuration.sectionHeading, ease: gsapEase.editorial, clearProps: "clipPath,transform,filter",
+            scrollTrigger: { trigger: heading, start: "top 94%", once: true, fastScrollEnd: true },
           },
         );
       });
 
-      gsap.utils.toArray("h2[data-scramble]").forEach((heading) => {
-        const original = heading.textContent;
-        const alphabet = "#*+=:.ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-        heading.setAttribute("aria-label", original);
-        ScrollTrigger.create({
-          trigger: heading,
-          start: "top 88%",
-          end: "top 52%",
-          scrub: true,
-          onUpdate: (self) => {
-            const settled = Math.floor(self.progress * original.length);
-            heading.textContent = Array.from(original, (character, index) => {
-              if (character === " " || index < settled) return character;
-              return alphabet[(index * 17 + Math.floor(self.progress * 29)) % alphabet.length];
-            }).join("");
-          },
-          onLeave: () => { heading.textContent = original; },
-          onLeaveBack: () => { heading.textContent = original; },
-        });
-      });
-
-      // Animate all other data-reveal elements
+      // Keep content readable while revealing it. React owns all heading text.
       gsap.utils.toArray("[data-reveal]").filter((el) => !titleSet.has(el)).forEach((el, i) => {
         const isHero = el.closest(".hero");
         gsap.fromTo(el,
-          { autoAlpha: 0, y: isHero ? 22 : 42, x: isHero ? 0 : 8, scale: isHero ? 1 : 0.99, filter: isHero ? "blur(7px)" : "blur(8px)" },
+          { opacity: 0.75, y: isHero ? 8 : 14 },
           {
-            autoAlpha: 1, y: 0, x: 0, scale: 1, filter: "blur(0px)",
+            opacity: 1, y: 0,
             duration: isHero ? gsapDuration.heroReveal : gsapDuration.sectionReveal,
-            delay: isHero ? i * 0.09 : Math.min(i % 4, 3) * 0.055,
+            delay: isHero ? Math.min(i, 3) * 0.035 : 0,
             ease: gsapEase.editorial,
-            scrollTrigger: { trigger: el, start: isHero ? "top 88%" : "top 84%", toggleActions: "play none none reverse", fastScrollEnd: true },
+            scrollTrigger: { trigger: el, start: isHero ? "top 98%" : "top 90%", once: true, fastScrollEnd: true },
           },
         );
       });
@@ -496,15 +429,14 @@ export default function App() {
       {introActive && <IntroSequence onComplete={finishIntro} />}
 
       <Navigation activeSection={activeSection} scrolled={scrolled} />
-      <HeroSection />
+      <HeroSection introActive={introActive} />
       <ProjectsSection />
       <ServicesSection />
       <SkillsSection />
       <AboutSection />
       <CredentialsSection />
       <ContactSection />
-      <Mascot />
-      <ContextCursor />
+      {loadMascot && <Suspense fallback={null}><Mascot section={activeSection} /></Suspense>}
       <FooterSection />
     </main>
   );

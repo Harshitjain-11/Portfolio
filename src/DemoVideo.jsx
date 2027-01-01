@@ -1,42 +1,59 @@
 import { useEffect, useRef, useState } from "react";
-import { assetUrl } from "./portfolioData.js";
 
-let activeVideo = null;
+function allowMotion() {
+  return !window.matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData;
+}
 
 export default function DemoVideo({ project, preview = false, className = "" }) {
-  const rootRef = useRef(null);
   const videoRef = useRef(null);
-  const [visible, setVisible] = useState(false);
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const saveData = Boolean(navigator.connection?.saveData);
-  const enabled = Boolean(project.demo?.mp4) && !reduced && !saveData;
-
+  const [motion, setMotion] = useState(allowMotion);
+  const { mp4, webm, previewStart } = project.demo;
+  const poster = preview && previewStart ? project.images[0].src : project.demo.poster;
+  // Jump directly into the recorded interaction on hover. The full player starts at zero.
+  function startPreview(event) {
+    const player = event.currentTarget;
+    if (preview && previewStart && player.duration > previewStart) player.currentTime = previewStart;
+  }
   useEffect(() => {
-    const node = rootRef.current;
-    if (!node || !enabled) return undefined;
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.intersectionRatio >= 0.5), { threshold: [0, 0.5] });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [enabled]);
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setMotion(allowMotion());
+    preference.addEventListener("change", sync);
+    navigator.connection?.addEventListener("change", sync);
+    return () => {
+      preference.removeEventListener("change", sync);
+      navigator.connection?.removeEventListener("change", sync);
+    };
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || !enabled || !visible) { video?.pause(); return undefined; }
-    const previous = activeVideo;
-    previous?.pause();
-    activeVideo = video;
-    video.play().catch(() => {});
-    const onOther = () => { if (activeVideo !== video) video.pause(); };
-    window.addEventListener("portfolio-video-play", onOther);
-    window.dispatchEvent(new Event("portfolio-video-play"));
-    return () => { window.removeEventListener("portfolio-video-play", onOther); video.pause(); if (activeVideo === video) activeVideo = null; };
-  }, [enabled, visible]);
+    if (!motion || !video) return;
+    let visible = preview;
+    let alive = true;
+    const sync = () => {
+      if (!alive || !visible || document.hidden) video.pause();
+      else video.play().catch(() => { /* Keep the poster when playback is blocked. */ });
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .5;
+      sync();
+    }, { threshold: [0, .5] });
+    observer.observe(video);
+    document.addEventListener("visibilitychange", sync);
+    if (preview) sync();
+    return () => {
+      alive = false;
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      video.pause();
+    };
+  }, [motion, preview]);
 
-  return <span ref={rootRef} data-cursor-label={preview ? "Play" : undefined} className={`demo-video ${preview ? "demo-video-preview" : ""} ${className}`}>
-    <video ref={videoRef} muted loop playsInline preload="metadata" poster={project.demo?.poster} width="1280" height="720" aria-label={`${project.name} product demo`}>
-      {project.demo?.webm && <source src={project.demo.webm} type="video/webm" />}
-      {project.demo?.mp4 && <source src={project.demo.mp4} type="video/mp4" />}
-    </video>
-    <img className="demo-video-poster" src={project.demo?.poster || assetUrl(`/demos/poster-${project.id}.svg`)} alt="" loading="lazy" width="1280" height="720" />
+  return <span className={`demo-video ${className}`}>
+    {motion ? <video ref={videoRef} muted loop playsInline preload="none" controls={!preview} onLoadedMetadata={startPreview}
+      poster={poster} width="1280" height="720" aria-label={`${project.name} product demo`}>
+      {webm && <source src={webm} type="video/webm" />}
+      <source src={mp4} type="video/mp4" />
+    </video> : <img className="demo-video-poster" src={poster} alt={project.name + " demonstration"} width="1280" height="720" />}
   </span>;
 }
