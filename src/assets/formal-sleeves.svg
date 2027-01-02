@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1086 1448" preserveAspectRatio="none">
+  <!-- Coordinates follow the formal portrait. Keep the shoulders intact, turn
+       the sleeve contours just inside the crop, and exclude the two pale
+       cutout outlines so the jacket shadow can show through. -->
+  <defs>
+    <filter id="antialias" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="1.2" />
+    </filter>
+  </defs>
+  <path fill="white" fill-rule="evenodd" filter="url(#antialias)" d="
+    M-20 -20 H1106 V775
+    C1041 902 1045 928 1064 1032
+    S1082 1230 1030 1400 L990 1520 H85
+    C-6 1370 7 1260 51 1064 Q70 985 -20 870 Z
+
+    M207 1152 C239 1210 247 1250 208 1390 L188 1480 H157
+    C184 1334 177 1224 207 1152 Z
+
+    M875 1064 C841 1148 809 1230 869 1410
+    Q963 1304 929 1262 C895 1220 924 1140 875 1064 Z" />
+</svg>

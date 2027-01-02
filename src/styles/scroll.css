@@ -1,0 +1,155 @@
+/* A fine signal trace connects each label to its technical drawing. */
+.section-trace {
+  position: relative;
+  flex: 1;
+  min-width: .6rem;
+  height: 1px;
+  background: var(--border);
+  margin: 0 .3rem;
+  clip-path: inset(-3px 0);
+}
+.section-trace > span {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  opacity: 0;
+}
+.section-trace > span::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 2px;
+  width: 1.25rem;
+  height: 1px;
+  background: inherit;
+}
+.contact-heading-block .section-mark { margin-left: 0; }
+.scroll-heading .word-mask, .scroll-heading .word-face {
+  display: inline-block;
+  color: inherit;
+  font: inherit;
+  vertical-align: top;
+}
+.word-mask {
+  overflow: clip;
+  padding: .08em .09em .2em .05em;
+  margin: -.08em -.09em -.2em -.05em;
+}
+.word-face { transform-origin: bottom left; }
+
+/* Animated dividers sit outside the interactive content. */
+.studio-project-row, .service-row { position: relative; }
+.studio-project-row::after, .service-row::after {
+  position: absolute;
+  content: "";
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--border-hover);
+  transform-origin: left;
+  transform: scaleX(var(--rule, 1));
+  pointer-events: none;
+}
+.credential-list li {
+  --remaining: clamp(0, 1 - (var(--unfold, 1) - var(--start)) * var(--count), 1);
+}
+.credential-list li > strong { translate: calc(min(1.25rem, 3vw) * var(--remaining)) 0; }
+.credential-issuer { translate: 0 calc(.8rem * var(--remaining)); }
+.about-copy { position: relative; }
+.about-copy p {
+  color: color-mix(in srgb, var(--text-primary) var(--read, 0%), var(--text-secondary));
+}
+.about-copy::before {
+  position: absolute;
+  content: "";
+  top: var(--marker, 0%);
+  left: -.75rem;
+  width: 2px;
+  height: 2.5rem;
+  background: var(--accent);
+  transform: translateY(calc(-1 * var(--marker, 0%)));
+  opacity: var(--marker-opacity, 0);
+}
+
+/* Four technical plates. Every step is in the document flow without motion. */
+.process-pin {
+  position: relative;
+  margin-top: clamp(2rem, 5vw, 4rem);
+}
+.process-caption {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+.process-caption h3 {
+  font: 600 clamp(1.35rem, 3.2vw, 2.5rem)/1.1 var(--font-display);
+  letter-spacing: -.045em;
+}
+.process-caption .btn-primary { flex-shrink: 0; }
+.process-track { position: relative; }
+.process-strip {
+  list-style: none;
+  display: grid;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border-hover);
+}
+.process-step {
+  display: grid;
+  grid-template-columns: 1.4rem 1fr 30%;
+  gap: clamp(.65rem, 2vw, 1.4rem);
+  align-items: center;
+  padding: 1.45rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.process-step strong {
+  grid-area: 1 / 2;
+  font: 600 clamp(1.1rem, 3.25vw, 1.55rem)/1.1 var(--font-display);
+  letter-spacing: -.04em;
+  max-width: 15ch;
+}
+.process-step svg { width: 100%; overflow: visible; }
+.process-guides { stroke: var(--text-muted); opacity: .68; }
+.process-drawing { stroke: var(--text-primary); stroke-width: 1.5; stroke-dasharray: 1; }
+.process-signal { fill: var(--accent); transform-origin: center; transform-box: fill-box; }
+.process-progress { display: none; }
+@media (min-width: 769px) and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  .process-track { overflow: clip; }
+  .process-strip { display: flex; }
+  .process-step {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 50%;
+    align-items: flex-start;
+    justify-content: space-between;
+    border-right: 1px solid var(--border);
+    gap: 1.1rem;
+    padding: clamp(1.25rem, min(3vw, 3.5svh), 2.5rem);
+  }
+  .process-step:last-child { border-right: none; }
+  .process-step strong { font-size: clamp(1.55rem, min(3.4vw, 5.25svh), 3.1rem); max-width: 14ch; }
+  .process-step svg { align-self: center; width: min(92%, 35svh, 19rem); }
+  .process-progress {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    display: block;
+    background: var(--accent);
+    transform-origin: left;
+  }
+}
+@media (max-width: 440px) {
+  .process-caption .btn-primary { font-size: .85rem; gap: .35rem; padding-inline: .75rem; }
+  .section-label { gap: .4rem; }
+  .section-trace { margin-inline: .1rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio-project-row:is([data-preview], :focus-visible) .project-row-main { translate: .35rem; }
+  .project-row-main { transition: translate .25s var(--ease-out); }
+  .contact-aside a svg:last-child { transition: translate .25s var(--ease-out); }
+  .contact-aside a:hover svg:last-child { translate: .15rem -.15rem; }
+}

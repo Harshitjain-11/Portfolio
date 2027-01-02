@@ -14,7 +14,7 @@
   --space-24: 6rem;
   --page-gutter: clamp(1rem, 5vw, 5rem);
   --baseline-step: 0.5rem;
-  --mascot-eye: #0C0E10;
+  --bit-signal: #FF4F2E;
 
   --type-xs: clamp(0.72rem, 0.68rem + 0.15vw, 0.8rem);
   --type-sm: clamp(0.875rem, 0.84rem + 0.18vw, 0.98rem);
@@ -82,8 +82,9 @@
   --bg-secondary: #E5E0D4;
   --surface: #F6F3EA;
   --surface-elevated: #FBF9F3;
-  --portrait-light: rgb(255 253 246 / 88%);
-  --portrait-shadow: 0 .9rem 1.25rem rgb(69 54 36 / 13%);
+  --portrait-light: rgb(112 99 80 / 8%);
+  --portrait-shadow: 0 .38rem .58rem rgb(69 54 36 / 9%);
+  --suit-shadow: #0B0B0D;
   --text-primary: #14120E;
   --text-secondary: #49463E;
   --text-muted: #6B665B;

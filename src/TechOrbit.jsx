@@ -31,7 +31,7 @@ function TechnologyGlobe({ paused }) {
     const globe = svg.current;
     const nodes = [...globe.querySelectorAll("[data-brand]")];
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame, last = 0, visible = false;
+    let frame, last = 0, visible = false, lastScroll = 0;
     function draw() {
       points.forEach(({ latitude, phase }, index) => {
         const longitude = angle.current + phase;
@@ -47,7 +47,10 @@ function TechnologyGlobe({ paused }) {
     function tick(now) {
       const dt = Math.min((now - last) / 1000, .05);
       last = now;
-      angle.current += dt * (.22 + velocity.current);
+      // Scroll by a viewport to turn the globe by a third of a revolution.
+      const distance = window.scrollY - lastScroll;
+      lastScroll = window.scrollY;
+      angle.current += dt * (.22 + velocity.current) + distance * (2 * Math.PI / 3) / window.innerHeight;
       draw();
       frame = requestAnimationFrame(tick);
     }
@@ -55,6 +58,7 @@ function TechnologyGlobe({ paused }) {
       cancelAnimationFrame(frame);
       draw();
       if (visible && !document.hidden && !paused && !reduced.matches && !hover) {
+        lastScroll = window.scrollY;
         last = performance.now();
         frame = requestAnimationFrame(tick);
       }

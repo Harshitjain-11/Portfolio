@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { assetUrl } from "./portfolioData.js";
+import { introMs } from "./motion/tokens.js";
 
 const PORTRAIT_SRC = assetUrl("/harshit-formal.webp");
 
@@ -31,7 +32,7 @@ export default function HeroPortrait({ introActive }) {
       initialize();
     };
     if (initialIntro.current) {
-      timer = window.setTimeout(start, 1650);
+      timer = window.setTimeout(start, introMs.hold);
       window.addEventListener("portfolio-intro-skip", start);
     } else start();
     return () => {

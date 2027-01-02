@@ -2,9 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "re
 import {
   ArrowDown, ArrowUpRight, Github, Linkedin, Download, Moon, Sun, Menu, X
 } from "lucide-react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
+import { usePortfolioMotion } from "./motion/usePortfolioMotion.js";
 import IntroSequence from "./IntroSequence.jsx";
 import SectionMark from "./SectionMark.jsx";
 import HeroPortrait from "./HeroPortrait.jsx";
@@ -13,7 +11,8 @@ import ProjectList from "./ProjectRow.jsx";
 import Credentials from "./Credentials.jsx";
 import ContactSection from "./ContactSection.jsx";
 import FooterSection from "./FooterSection.jsx";
-import { gsapDuration, gsapEase } from "./motion/tokens.js";
+import ScrollHeading from "./ScrollHeading.jsx";
+import DeliveryProcess from "./DeliveryProcess.jsx";
 import {
   IDENTITY, SOCIAL_LINKS, PROJECTS,
   NAV_ITEMS
@@ -26,7 +25,7 @@ const Mascot = lazy(() => import("./Mascot.jsx"));
 
 function SectionLabel({ children, type }) {
   return (
-    <p className="section-label" data-reveal>
+    <p className="section-label">
       <span className="section-label-dot" />
       {children}
       <SectionMark type={type} />
@@ -187,7 +186,7 @@ function AboutSection() {
   return (
     <section className="about-section wrap" id="about">
       <SectionLabel type="about">ABOUT</SectionLabel>
-      <div className="about-editorial"><h2 data-reveal>Useful software starts with a clear problem.</h2>
+      <div className="about-editorial"><ScrollHeading>Useful software starts with a clear problem.</ScrollHeading>
         <div className="about-copy">
           <p>I&apos;m Harshit, a developer in Gwalior, India. I build practical AI features and full-stack products around them.</p>
           <p>My recent work spans an NLP enquiry assistant, a restaurant ordering and booking product, and a Flask/OpenCV vision tool.</p>
@@ -201,12 +200,12 @@ function AboutSection() {
 
 function SkillsSection() {
   return <section className="skills-section wrap" id="stack"><SectionLabel type="stack">STACK</SectionLabel>
-    <div className="skills-header"><h2 data-reveal>Tools behind the work.</h2></div>
+    <div className="skills-header"><ScrollHeading>Tools behind the work.</ScrollHeading></div>
     <TechOrbit />
   </section>;
 }
 
-function ProjectsSection() {
+function useProjectNavigation() {
   const projectFromHash = () => {
     const id = window.location.hash.match(/^#case\/([a-z0-9-]+)$/)?.[1];
     return PROJECTS.find((project) => project.id === id) || null;
@@ -237,8 +236,12 @@ function ProjectsSection() {
     window.history.pushState({ portfolioCase: true }, "", `#case/${project.id}`);
     setSelectedProject(project);
   }
+  return { selectedProject, openProject, closeCaseStudy };
+}
+
+function ProjectsSection({ selectedProject, openProject, closeCaseStudy }) {
   return <section className="projects-section wrap" id="projects"><SectionLabel type="projects">{`SELECTED WORK / ${String(PROJECTS.length).padStart(2, "0")}`}</SectionLabel>
-    <div className="projects-header"><h2 data-reveal>Selected systems.</h2><p data-reveal>Explore the demos, architecture and decisions behind each project.</p></div>
+    <div className="projects-header"><ScrollHeading>Selected systems.</ScrollHeading><p data-reveal>Explore the demos, architecture and decisions behind each project.</p></div>
     <ProjectList projects={PROJECTS} onOpen={openProject} disabled={Boolean(selectedProject)} />
     {selectedProject && <Suspense fallback={<div className="case-loading" role="status">Opening case study…</div>}>
       <ProjectCaseStudy key={selectedProject.id} project={selectedProject} onClose={closeCaseStudy} />
@@ -247,95 +250,56 @@ function ProjectsSection() {
 }
 
 function ServicesSection() {
-  const processViewport = useRef(null);
-  const processTrack = useRef(null);
   const offers = [
     { title: "Business AI chatbot", detail: "A conversational assistant for FAQs, enquiries, or a defined customer workflow." },
     { title: "RAG over your documents", detail: "Search and grounded answers across a set of internal or customer-facing documents." },
     { title: "Full-stack web product", detail: "A focused web app with the interface, APIs, data model, and deployment path connected." },
     { title: "Computer-vision utility", detail: "A browser-facing detection or recognition workflow built around an agreed image or video task." },
   ];
-  const steps = ["Scope the user problem", "Map the data and system", "Build in reviewable slices", "Test, deploy, and hand over"];
-  useLayoutEffect(() => {
-    const viewport = processViewport.current;
-    const track = processTrack.current;
-    if (!viewport || !track) return undefined;
-    gsap.registerPlugin(ScrollTrigger);
-    const mm = gsap.matchMedia();
-    mm.add("(min-width: 769px) and (prefers-reduced-motion: no-preference)", () => {
-      gsap.to(track, {
-        x: () => Math.min(0, viewport.clientWidth - track.scrollWidth),
-        ease: "none",
-        scrollTrigger: {
-          trigger: viewport, start: "top top+=96",
-          end: () => "+=" + Math.max(1, track.scrollWidth - viewport.clientWidth),
-          pin: true, scrub: gsapDuration.processScrub, invalidateOnRefresh: true,
-        },
-      });
-    });
-    return () => mm.revert();
-  }, []);
-
   return <section className="services-section wrap" id="services"><SectionLabel type="services">SERVICES / FREELANCE</SectionLabel>
-    <div className="services-heading"><h2 data-reveal>Small, clear engagements.</h2><p data-reveal>Every build starts with a short scope, clear milestones, and a written estimate.</p></div>
+    <div className="services-heading"><ScrollHeading>Small, clear engagements.</ScrollHeading><p data-reveal>Every build starts with a short scope, clear milestones, and a written estimate.</p></div>
     <div className="service-list">{offers.map((offer, index) => <article className="service-row" key={offer.title}><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{offer.title}</h3><p>{offer.detail}</p></div></article>)}</div>
-    <div className="process-pin" ref={processViewport} aria-label="Four-step delivery process"><div className="process-strip" ref={processTrack}>{steps.map((step, index) => <div className="process-step" key={step}><span>{String(index + 1).padStart(2, "0")}</span><strong>{step}</strong></div>)}</div></div>
-    <a className="btn-primary" href="#contact">Start a project <ArrowUpRight size={16} /></a>
+    <DeliveryProcess />
   </section>;
 }
 
 function CredentialsSection() {
   return <section className="credentials-section wrap" id="credentials">
     <SectionLabel type="credentials">CREDENTIALS</SectionLabel>
-    <div className="credentials-header"><h2 data-reveal>Badges &amp; training.</h2></div>
+    <div className="credentials-header"><ScrollHeading>Badges &amp; training.</ScrollHeading></div>
     <Credentials />
   </section>;
 }
 
 export default function App() {
   const mainRef = useRef(null);
+  const projects = useProjectNavigation();
   const [loadMascot, setLoadMascot] = useState(false);
   const [activeSection, setActiveSection] = useState("top");
   const [scrolled, setScrolled] = useState(false);
   const [introActive, setIntroActive] = useState(() => {
     if (window.location.hash || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-    try { return window.sessionStorage.getItem("hj-intro-seen") !== "1"; } catch { return true; }
+    try { return window.sessionStorage.getItem("hj-intro-3d-seen") !== "1"; } catch { return true; }
   });
 
   function finishIntro() {
-    try { window.sessionStorage.setItem("hj-intro-seen", "1"); } catch { /* Session storage can be disabled. */ }
+    try { window.sessionStorage.setItem("hj-intro-3d-seen", "1"); } catch { /* Session storage can be disabled. */ }
     setIntroActive(false);
   }
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setLoadMascot(true), 1800);
+    if (introActive || loadMascot) return;
+    const timer = window.setTimeout(() => setLoadMascot(true), 300);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [introActive, loadMascot]);
 
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    const lenis = new Lenis({ autoRaf: false, smoothWheel: true, anchors: { immediate: true } });
-    if (document.querySelector("dialog[open]")) lenis.stop();
-    lenis.on("scroll", ScrollTrigger.update);
-    const tick = () => lenis.raf(performance.now());
-    const stop = () => lenis.stop();
-    const start = () => lenis.start();
-    gsap.ticker.add(tick);
-
-    window.addEventListener("portfolio-scroll-lock", stop);
-    window.addEventListener("portfolio-scroll-unlock", start);
-    return () => {
-      gsap.ticker.remove(tick);
-      window.removeEventListener("portfolio-scroll-lock", stop);
-      window.removeEventListener("portfolio-scroll-unlock", start);
-      lenis.destroy();
-    };
-  }, []);
+  usePortfolioMotion(mainRef);
 
   // Section tracking + scroll progress
   useEffect(() => {
     const sectionIds = ["top", "projects", "services", "stack", "about", "credentials", "contact"];
     const sections = sectionIds.map((id) => document.getElementById(id)).filter(Boolean);
+    const progressBar = mainRef.current.querySelector(".nav-progress");
 
     const updateScroll = () => {
       // A single reading line keeps navigation and Bit in sync, even over pinned content.
@@ -344,7 +308,7 @@ export default function App() {
       setActiveSection(current?.id || "top");
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
       const progress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
-      document.documentElement.style.setProperty("--scroll-progress", progress);
+      progressBar.style.setProperty("--scroll-progress", progress);
       setScrolled(window.scrollY > 60);
     };
 
@@ -358,86 +322,22 @@ export default function App() {
     };
   }, []);
 
-  // GSAP scroll animations
-  useLayoutEffect(() => {
-    const root = mainRef.current;
-    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    gsap.registerPlugin(ScrollTrigger);
-    let refreshFrame = 0;
-    let cleanupMagnet = () => {};
-
-    const context = gsap.context(() => {
-      gsap.utils.toArray(".section-mark path").forEach((path) => {
-        gsap.fromTo(path, { strokeDashoffset: 1 }, {
-          strokeDashoffset: 0, ease: "none",
-          scrollTrigger: { trigger: path.closest("section"), start: "top 92%", end: "top 48%", scrub: true },
-        });
-      });
-      // Animate section headings
-      const sectionTitles = gsap.utils.toArray("section:not(.hero) h2[data-reveal]");
-      const titleSet = new Set(sectionTitles);
-      sectionTitles.forEach((heading) => {
-        gsap.fromTo(heading,
-          { opacity: 1, y: 0, scale: 1, filter: "none", clipPath: "inset(0 0 100% 0)" },
-          {
-            opacity: 1, y: 0, scale: 1, filter: "none", clipPath: "inset(0 0 0% 0)",
-            duration: gsapDuration.sectionHeading, ease: gsapEase.editorial, clearProps: "clipPath,transform,filter",
-            scrollTrigger: { trigger: heading, start: "top 94%", once: true, fastScrollEnd: true },
-          },
-        );
-      });
-
-      // Keep content readable while revealing it. React owns all heading text.
-      gsap.utils.toArray("[data-reveal]").filter((el) => !titleSet.has(el)).forEach((el, i) => {
-        const isHero = el.closest(".hero");
-        gsap.fromTo(el,
-          { opacity: 0.75, y: isHero ? 8 : 14 },
-          {
-            opacity: 1, y: 0,
-            duration: isHero ? gsapDuration.heroReveal : gsapDuration.sectionReveal,
-            delay: isHero ? Math.min(i, 3) * 0.035 : 0,
-            ease: gsapEase.editorial,
-            scrollTrigger: { trigger: el, start: isHero ? "top 98%" : "top 90%", once: true, fastScrollEnd: true },
-          },
-        );
-      });
-
-      refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
-
-      const hireCta = root.querySelector(".hire-cta");
-      if (hireCta && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-        const moveMagnet = (event) => {
-          const bounds = hireCta.getBoundingClientRect();
-          gsap.to(hireCta, { x: (event.clientX - bounds.left - bounds.width / 2) * 0.12, y: (event.clientY - bounds.top - bounds.height / 2) * 0.16, duration: gsapDuration.magneticReturn, ease: gsapEase.standard, overwrite: true });
-        };
-        const resetMagnet = () => gsap.to(hireCta, { x: 0, y: 0, duration: gsapDuration.magneticReturn, ease: gsapEase.editorial, overwrite: true });
-        hireCta.addEventListener("pointermove", moveMagnet);
-        hireCta.addEventListener("pointerleave", resetMagnet);
-        cleanupMagnet = () => {
-          hireCta.removeEventListener("pointermove", moveMagnet);
-          hireCta.removeEventListener("pointerleave", resetMagnet);
-        };
-      }
-    }, root);
-
-    return () => { cancelAnimationFrame(refreshFrame); cleanupMagnet(); context.revert(); };
-  }, []);
-
   return (
     <main ref={mainRef}>
       {introActive && <IntroSequence onComplete={finishIntro} />}
 
       <Navigation activeSection={activeSection} scrolled={scrolled} />
       <HeroSection introActive={introActive} />
-      <ProjectsSection />
+      <ProjectsSection {...projects} />
       <ServicesSection />
       <SkillsSection />
       <AboutSection />
       <CredentialsSection />
       <ContactSection />
-      {loadMascot && <Suspense fallback={null}><Mascot section={activeSection} /></Suspense>}
-      <FooterSection />
+      {loadMascot && <Suspense fallback={null}>
+        <Mascot section={activeSection} openProject={projects.openProject} />
+      </Suspense>}
+      <FooterSection onReplay={() => setIntroActive(true)} />
     </main>
   );
 }

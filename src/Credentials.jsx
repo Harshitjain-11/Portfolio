@@ -47,7 +47,8 @@ export default function Credentials() {
       </button>)}
       <a href={CREDENTIALS.fullListUrl} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={16} /></a>
     </div>
-    <ul className="credential-list">{items.map((item) => <li key={item.title}>
+    <ul className="credential-list">{items.map((item, index) => <li key={item.title}
+      style={{ "--start": index / items.length, "--count": items.length }}>
       <span className="credential-issuer">{item.issuer}</span>
       <strong>{item.title}{item.label && <small className="credential-kind">{item.label}</small>}</strong>
       <time>{item.date}</time>

@@ -1,3 +1,4 @@
+import ScrollHeading from "./ScrollHeading.jsx";
 import { useState } from "react";
 import { ArrowUpRight, Download, Github, Linkedin, Mail } from "lucide-react";
 import { IDENTITY, SOCIAL_LINKS } from "./portfolioData.js";
@@ -24,19 +25,18 @@ export default function ContactSection() {
     setErrors(next);
     if (Object.keys(next).length) {
       setStatus("Please check the highlighted fields.");
-      window.dispatchEvent(new CustomEvent("bit:mood", { detail: { mood: "confused", tip: "Check the highlighted fields." } }));
+      event.currentTarget.elements.namedItem(Object.keys(next)[0])?.focus();
       return;
     }
     const body = ["Name: " + fields.name, "Email: " + fields.email, "", fields.message].join("\n");
     const href = "mailto:" + IDENTITY.email + "?subject=" + encodeURIComponent(fields.subject) + "&body=" + encodeURIComponent(body);
     setStatus("Your email app will open with the message ready to send.");
-    window.dispatchEvent(new CustomEvent("bit:mood", { detail: { mood: "celebrate", bounce: true, tip: "Email draft ready!" } }));
     window.location.href = href;
   };
 
   return (
     <section className="contact-section wrap" id="contact" aria-labelledby="contact-heading">
-      <div className="contact-heading-block"><p className="section-label">CONTACT <SectionMark type="contact" /></p><h2 id="contact-heading" data-reveal>Have a problem to solve?</h2><p>Tell me what you are building. I aim to reply within two working days.</p></div>
+      <div className="contact-heading-block"><p className="section-label">CONTACT <SectionMark type="contact" /></p><ScrollHeading id="contact-heading">Have a problem to solve?</ScrollHeading><p>Tell me what you are building. I aim to reply within two working days.</p></div>
       <div className="contact-layout">
         <form className="contact-form" onSubmit={submit} noValidate>
           { [["name", "Name", "text"], ["email", "Email", "email"], ["subject", "Subject", "text"]].map(([name, label, type]) => (

@@ -40,6 +40,25 @@
   aspect-ratio: 3 / 4;
   filter: drop-shadow(var(--portrait-shadow));
 }
+/* On paper, keep a crisp jacket silhouette. Fade the photo and its
+   two inset shadows together only at the bottom of the portrait. */
+[data-theme="light"] .studio-portrait {
+  mask-image: radial-gradient(ellipse 182% 97% at 50% 0%, currentColor 80%,
+    rgb(0 0 0 / .93) 84%, rgb(0 0 0 / .52) 91%, rgb(0 0 0 / .08) 97%, transparent 100%);
+  mask-repeat: no-repeat;
+}
+[data-theme="light"] .studio-portrait::before {
+  content: "";
+  position: absolute;
+  inset: 72% 12% 0 13%;
+  background: linear-gradient(var(--suit-shadow) 0 0) left bottom / 14% 80% no-repeat,
+              linear-gradient(var(--suit-shadow) 0 0) right bottom / 17% 100% no-repeat;
+  opacity: var(--photo-opacity, 1);
+  pointer-events: none;
+}
+[data-theme="light"] .studio-portrait > :is(img, canvas) {
+  mask: url("../assets/formal-sleeves.svg") center / 100% 100% no-repeat;
+}
 .hero-visual::before {
   content: "";
   position: absolute;
@@ -208,87 +227,6 @@
   .studio-particles { display: none; }
 }
 
-/* Opening titles */
-.intro-film {
-  background: transparent;
-  pointer-events: none;
-  animation: intro-stage-out 2350ms var(--ease-in-out) both;
-}
-.intro-stage {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  padding: max(1.5rem, env(safe-area-inset-top)) var(--page-gutter) max(1.5rem, env(safe-area-inset-bottom));
-  background: var(--bg-primary);
-}
-.intro-topline, .intro-bottomline {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  color: var(--text-muted);
-  font: 500 var(--type-xs)/1.4 var(--font-mono);
-  letter-spacing: .1em;
-}
-.intro-topline { padding-bottom: 1rem; border-bottom: 1px solid var(--border-hover); }
-.intro-bottomline { padding-top: 1rem; border-top: 1px solid var(--border-hover); }
-.intro-dot { color: var(--accent); }
-.intro-field {
-  position: relative;
-  align-self: center;
-  width: min(100%, 76rem);
-  height: min(57vh, 32rem);
-  margin-inline: auto;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-}
-.intro-cell-field { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--text-muted); opacity: .35; }
-.intro-cell-field text {
-  font: 3px var(--font-mono);
-  text-anchor: middle;
-  animation: intro-cell-flicker 1400ms steps(1, end) var(--cell-delay) both;
-}
-.intro-name {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  padding-left: clamp(.5rem, 6vw, 6rem);
-  color: var(--text-primary);
-  font: 700 clamp(4rem, 14vw, 13rem)/.83 var(--font-display);
-  letter-spacing: -.085em;
-}
-.intro-name-line { display: block; overflow: hidden; padding: .08em .12em .27em 0; margin-bottom: -.22em; }
-.intro-name-line > span {
-  display: block;
-  animation: intro-type-in 850ms var(--ease-out) 260ms both;
-}
-.intro-name-line + .intro-name-line > span { animation-delay: 420ms; }
-.intro-scan {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 2px;
-  background: var(--accent);
-  animation: intro-scan 1250ms var(--ease-in-out) 100ms both;
-}
-.intro-progress { position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--border); }
-.intro-progress span { display: block; width: 100%; height: 100%; background: var(--accent); transform-origin: left; animation: intro-progress 2100ms linear both; }
-.intro-film .film-skip {
-  right: var(--page-gutter);
-  bottom: clamp(3.5rem, 8vh, 6rem);
-  background: var(--bg-primary);
-  font: 500 var(--type-xs)/1.4 var(--font-mono);
-  letter-spacing: .06em;
-}
-@keyframes intro-type-in { from { transform: translateY(110%); } to { transform: translateY(0); } }
-@keyframes intro-cell-flicker { 0% { opacity: .2; } 35% { opacity: 1; } 75%, 100% { opacity: .15; } }
-@keyframes intro-scan { 0% { transform: translateX(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translateX(min(85vw, 76rem)); opacity: 0; } }
-@keyframes intro-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-@keyframes intro-stage-out { 0%, 76% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
-
 /* Each section has its own technical drawing, revealed with the section. */
 .section-label { display: flex; align-items: center; gap: .65rem; }
 .section-mark {
@@ -304,13 +242,9 @@
 .section-mark path:last-child { stroke: var(--accent); }
 .contact-heading-block .section-mark { margin-left: 1rem; }
 @media (max-width: 600px) {
-  .intro-name { font-size: clamp(4rem, 19vw, 7rem); padding-left: .5rem; }
-  .intro-field { height: 42vh; }
-  .intro-topline, .intro-bottomline { letter-spacing: .04em; font-size: .65rem; }
   .section-mark { width: 4.5rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .intro-film { display: none; }
   .section-mark path { stroke-dashoffset: 0 !important; }
 }
 
@@ -394,53 +328,15 @@
   .floating-project-preview { transition: none; }
   .preview-media { animation: none; }
 }
-/* Keep Bit on a narrow rail and return to the corner for the full panel. */
-.bit-companion {
-  right: 5px; bottom: 14px;
-  transform: translate3d(0, var(--bit-rise), 0);
-  transition: transform 750ms var(--ease-out);
-}
-.bit-companion:is(.is-open, .is-dragging, [data-manual]) { transition: none; transform: none; }
-.bit-companion:not(.is-open, [data-manual]) .bit-mascot {
-  animation: bit-patrol 8s var(--ease-in-out) infinite alternate;
-}
-.bit-companion .bit-mascot { width: clamp(48px, 4vw, 64px); height: clamp(48px, 4vw, 64px); padding: 5px; }
-.bit-dock-frame { border: none; background: none; }
-.bit-bubble { border-color: var(--border-hover); border-left-color: var(--accent); font-size: .73rem; }
-.bit-assistant-panel { max-height: calc(100dvh - 104px); overflow: auto; overscroll-behavior: contain; }
-.bit-companion .bit-assistant-close { width: 32px; height: 32px; }
-.bit-companion:is(:hover, :focus-within) .bit-mascot { animation-play-state: paused; }
-@keyframes bit-patrol { from { translate: 0 0; } to { translate: -3px -12px; } }
 @media (min-width: 769px) and (max-width: 1320px) {
   .availability-badge { display: none; }
   .wrap { width: calc(100% - 7rem); }
 }
 @media (max-width: 1000px) {
-  .bit-companion { --bit-rise: 0 !important; }
-  .bit-companion .bit-bubble { display: inline-flex; max-width: min(13rem, 70vw); }
-  .bit-companion .bit-mascot { width: 44px; height: 44px; }
   .contact-aside > a > span { overflow-wrap: anywhere; }
   .footer-bottom { padding-right: 3.25rem; }
 }
 @media (max-width: 768px) {
   .availability-badge { display: none; }
   .main-nav.is-open { overscroll-behavior: contain; }
-  .bit-companion { right: 8px; bottom: max(12px, env(safe-area-inset-bottom)); }
-  .bit-companion:not(.is-open, [data-manual]) {
-    z-index: 101; bottom: auto; top: calc(2.375rem - 22px);
-    right: calc(var(--page-gutter) + 162px);
-  }
-  .bit-companion:not(.is-open, [data-manual]) .bit-mascot { animation-name: bit-nod; }
-  @keyframes bit-nod { from { translate: 0 -3px; } to { translate: 0 3px; } }
-  .bit-companion .bit-bubble {
-    position: absolute; top: calc(100% + 1.2rem); right: -3.25rem;
-    width: max-content; max-width: min(12rem, 54vw);
-    pointer-events: none; font-size: .7rem; padding-block: .25rem;
-  }
-  .bit-bubble-close { pointer-events: auto; }
-  main:has(.main-nav.is-open) .bit-companion { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bit-companion:not([data-manual]) { transform: none; transition: none; }
-  .bit-companion .bit-mascot { animation: none !important; }
 }

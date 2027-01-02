@@ -32,8 +32,11 @@ const drawings = {
 
 export default function SectionMark({ type }) {
   return (
-    <svg className="section-mark" viewBox="0 0 128 52" fill="none" aria-hidden="true">
-      {drawings[type]?.map((path, index) => <path key={index} d={path} pathLength="1" />)}
-    </svg>
+    <>
+      <span className="section-trace" aria-hidden="true"><span /></span>
+      <svg className="section-mark" viewBox="0 0 128 52" fill="none" aria-hidden="true">
+        {drawings[type]?.map((path, index) => <path key={index} d={path} pathLength="1" />)}
+      </svg>
+    </>
   );
 }
